@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:chrome": "tsc && vite build --mode chrome",
+    "build:firefox": "tsc && vite build --mode firefox",
+    "build:all": "npm run build:chrome && npm run build:firefox",
     "preview": "vite preview",
     "lint": "eslint . --ext .ts,.tsx",
     "type-check": "tsc --noEmit"

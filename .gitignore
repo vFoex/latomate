@@ -5,9 +5,11 @@ node_modules/
 
 # Build output
 dist/
+dist-firefox/
 build/
 *.crx
 *.pem
+*.zip
 
 # Testing
 coverage/

@@ -1,7 +1,9 @@
 // Firebase configuration and initialization for LaTomate
 // Using chrome.identity for auth + Firestore for data (no Firebase Auth)
+// Auth features disabled on Firefox (identity API not supported)
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { isOAuthAvailable } from './browser';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -50,8 +52,13 @@ async function getUserInfo(accessToken: string): Promise<UserInfo> {
 /**
  * Sign in with Google using Chrome Identity API
  * Returns user info and stores it locally
+ * NOTE: Only available on Chrome - returns rejection on Firefox
  */
 export async function signInWithGoogle(): Promise<UserInfo> {
+  if (!isOAuthAvailable()) {
+    return Promise.reject(new Error('OAuth not available on this browser (Firefox not supported)'));
+  }
+
   return new Promise((resolve, reject) => {
     chrome.identity.getAuthToken({ interactive: true }, async (token) => {
       if (chrome.runtime.lastError) {
@@ -88,8 +95,18 @@ export async function signInWithGoogle(): Promise<UserInfo> {
 
 /**
  * Sign out and clear all auth data
+ * NOTE: Only available on Chrome - no-op on Firefox
  */
 export async function signOut(): Promise<void> {
+  if (!isOAuthAvailable()) {
+    // On Firefox, just clear local storage
+    return new Promise((resolve) => {
+      chrome.storage.local.remove(['userInfo', 'accessToken', 'signedIn'], () => {
+        resolve();
+      });
+    });
+  }
+
   return new Promise((resolve) => {
     chrome.identity.getAuthToken({ interactive: false }, (token) => {
       if (token) {
@@ -107,6 +124,7 @@ export async function signOut(): Promise<void> {
     });
   });
 }
+
 
 /**
  * Get the current signed-in user from local storage

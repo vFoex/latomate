@@ -1,15 +1,21 @@
 # LaTomate 🍅
 
-> An elegant and powerful Chrome Pomodoro extension to improve your focus and productivity
+> An elegant and powerful Pomodoro extension for Chrome and Firefox to improve your focus and productivity
 
 ![Version](https://img.shields.io/badge/version-0.6.1-red.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
+![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4)
+![Firefox](https://img.shields.io/badge/Firefox-Add--on-FF7139)
 
 ## 🎯 What is LaTomate?
 
-LaTomate is a modern Chrome extension that implements the Pomodoro Technique to help you stay focused and productive. Built with TypeScript and React, it combines ease of use with advanced features.
+LaTomate is a modern browser extension that implements the Pomodoro Technique to help you stay focused and productive. Built with TypeScript and React, it combines ease of use with advanced features.
+
+**Available for:**
+- 🌐 **Chrome** - [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl)
+- 🦊 **Firefox** - [Firefox Add-ons](https://addons.mozilla.org/) (coming soon)
 
 ### ✨ Features
 
@@ -49,7 +55,13 @@ LaTomate is a modern Chrome extension that implements the Pomodoro Technique to 
 
 ### For Users
 
-1. Download the latest version from the [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl)
+**Chrome:**
+1. Download from the [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl)
+2. Click on the LaTomate icon in your toolbar
+3. Start your first focus session! 🍅
+
+**Firefox:**
+1. Download from [Firefox Add-ons](https://addons.mozilla.org/) (coming soon)
 2. Click on the LaTomate icon in your toolbar
 3. Start your first focus session! 🍅
 
@@ -58,7 +70,7 @@ LaTomate is a modern Chrome extension that implements the Pomodoro Technique to 
 ```bash
 # Clone the repository
 git clone https://github.com/your-username/latomate.git
-cd latomate
+cd latomate/pomodoro_extension_app
 
 # Install dependencies
 npm install
@@ -66,16 +78,36 @@ npm install
 # Run in development mode
 npm run dev
 
-# Build for production
-npm run build
+# Build for Chrome
+npm run build:chrome
+
+# Build for Firefox
+npm run build:firefox
+
+# Build both versions
+npm run build:all
 ```
 
-#### Load the Extension in Chrome
+#### Load the Extension
 
+**Chrome:**
 1. Open Chrome and go to `chrome://extensions/`
 2. Enable "Developer mode" in the top right
 3. Click "Load unpacked"
-4. Select the `dist` folder generated after building
+4. Select the `dist` folder
+
+**Firefox:**
+1. Run `npm run build:firefox`
+2. Open Firefox and go to `about:debugging#/runtime/this-firefox`
+3. Click "Load Temporary Add-on"
+4. Select `dist-firefox/manifest.json`
+
+Or use web-ext:
+```bash
+cd dist-firefox && web-ext run
+```
+
+See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed build instructions.
 
 ## 🛠️ Tech Stack
 
