@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "LaTomate",
-  "version": "0.6.1",
-  "description": "🍅 Une extension Pomodoro élégante pour améliorer votre focus et productivité",
+  "name": "__MSG_appName__",
+  "short_name": "LaTomate",
+  "version": "0.6.2",
+  "description": "__MSG_appDesc__",
+  "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
       "id": "latomate@vfoex.dev",
-      "strict_min_version": "109.0"
+      "strict_min_version": "112.0"
     }
   },
   "icons": {
@@ -17,6 +19,7 @@
   },
   "action": {
     "default_popup": "index.html",
+    "default_title": "LaTomate",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

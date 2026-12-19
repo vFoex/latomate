@@ -5,9 +5,9 @@ import { Theme, getStoredTheme, setStoredTheme, applyTheme, watchSystemTheme } f
 import { TimerMode, TimerDurations, getStoredTimerMode, setStoredTimerMode, getStoredCustomDurations, setStoredCustomDurations, TIMER_PRESETS } from '../utils/timerModes';
 import PageLayout from '../components/PageLayout';
 import FeedbackSection from '../components/FeedbackSection';
-// import AuthButton from '../components/AuthButton';
 import { TagsManager } from '../components/TagsManager';
 import './options.css';
+import Icon from '../components/Icon';
 
 type Tab = 'general' | 'timer' | 'theme' | 'tags';
 
@@ -55,6 +55,11 @@ function OptionsPage() {
     
     return unwatch;
   }, [savedSettings.theme]);
+
+  // Keep <html lang> in step with the language the page is rendered in
+  useEffect(() => {
+    document.documentElement.lang = draftSettings.language;
+  }, [draftSettings.language]);
 
   // Check if there are pending changes (excluding theme)
   useEffect(() => {
@@ -175,25 +180,25 @@ function OptionsPage() {
           className={`tab-button ${activeTab === 'general' ? 'active' : ''}`}
           onClick={() => setActiveTab('general')}
         >
-          <span className="material-symbols-outlined icon-md">settings</span> {t('options.tab.general')}
+          <Icon name="settings" className="icon-md" /> {t('options.tab.general')}
         </button>
         <button
           className={`tab-button ${activeTab === 'timer' ? 'active' : ''}`}
           onClick={() => setActiveTab('timer')}
         >
-          <span className="material-symbols-outlined icon-md">timer</span> {t('options.tab.timer')}
+          <Icon name="timer" className="icon-md" /> {t('options.tab.timer')}
         </button>
         <button
           className={`tab-button ${activeTab === 'theme' ? 'active' : ''}`}
           onClick={() => setActiveTab('theme')}
         >
-          <span className="material-symbols-outlined icon-md">palette</span> {t('options.tab.theme')}
+          <Icon name="palette" className="icon-md" /> {t('options.tab.theme')}
         </button>
         <button
           className={`tab-button ${activeTab === 'tags' ? 'active' : ''}`}
           onClick={() => setActiveTab('tags')}
         >
-          <span className="material-symbols-outlined icon-md">label</span> {t('tags.title')}
+          <Icon name="label" className="icon-md" /> {t('tags.title')}
         </button>
       </nav>
 
@@ -233,10 +238,6 @@ function OptionsPage() {
                   />
                 </label>
               </div>
-
-              {/* Cloud Sync / Auth */}
-              {/* TODO: Fix Google Auth issue before re-enabling */}
-              {/* <AuthButton language={savedSettings.language} /> */}
 
               {/* Feedback Section */}
               <FeedbackSection language={savedSettings.language} />

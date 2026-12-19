@@ -6,22 +6,17 @@ Ce dossier contient tous les types TypeScript pour LaTomate, organisés par cat�
 
 ### `timer.ts`
 Types liés au fonctionnement du timer :
-- `TimerState` - État du timer (idle, running, paused)
 - `SessionType` - Type de session (work, shortBreak, longBreak)
 - `TimerMode` - Mode du timer (pomodoro, intensive, 52-17, custom)
 
 ### `session.ts`
 Types liés à l'enregistrement et aux statistiques des sessions :
 - `SessionRecord` - Enregistrement complet d'une session
-- `SessionStats` - Statistiques agrégées (streaks, focus time, etc.)
 
 ### `settings.ts`
-Types liés aux paramètres utilisateur :
-- `PomodoroSettings` - Paramètres de configuration du timer
-
-### `storage.ts`
-Types liés à la structure de Chrome Storage :
-- `StorageData` - Structure globale des données stockées
+Types liés aux tags de l'utilisateur :
+- `SessionTag` - Un tag (id, nom, couleur, date de création)
+- `UserTags` - La liste des tags stockée sous la clé `userTags`
 
 ### `index.ts`
 Point d'entrée qui réexporte tous les types pour une importation simplifiée.

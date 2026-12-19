@@ -87,18 +87,3 @@ export async function updateTag(tagId: string, updates: Partial<Omit<SessionTag,
   
   return updatedTag;
 }
-
-/**
- * Get a tag by ID
- */
-export async function getTagById(tagId: string): Promise<SessionTag | null> {
-  const tags = await getUserTags();
-  return tags.find(tag => tag.id === tagId) || null;
-}
-
-/**
- * Get default color for a new tag based on index
- */
-export function getDefaultColor(index: number): string {
-  return DEFAULT_COLORS[index % DEFAULT_COLORS.length];
-}

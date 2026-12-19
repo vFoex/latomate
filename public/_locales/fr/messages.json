@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "LaTomate – Minuteur Pomodoro & heatmap",
+    "description": "Nom de l'extension affiché sur le Chrome Web Store et dans la page des extensions du navigateur. 75 caractères max."
+  },
+  "appDesc": {
+    "message": "Un mini minuteur Pomodoro qui fait pousser une heatmap de votre concentration. 100 % hors ligne : sans compte, sans pistage.",
+    "description": "Résumé affiché sous le nom sur le Chrome Web Store. 132 caractères max."
+  }
+}

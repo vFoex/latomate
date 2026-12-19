@@ -314,6 +314,14 @@ body {
   color: rgba(255, 255, 255, 0.9);
 }
 
+.streak-hint {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.95);
+}
+
 /* Card Styles (legacy - for backwards compatibility) */
 .card {
   background: var(--bg-card);

@@ -15,22 +15,35 @@ interface TimerState {
   selectedTags?: string[]; // Track tags for current session
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  console.log('LaTomate 🍅 installed successfully!');
-  
-  // Initialize storage with default values
-  chrome.storage.local.set({
-    completedPomodoros: 0,
-    totalFocusTime: 0,
-    timerState: {
-      isRunning: false,
-      isPaused: false,
-      endTime: null,
-      sessionType: 'work',
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details.reason === 'install') {
+    console.log('LaTomate 🍅 installed successfully!');
+
+    // Seed defaults on first install only. Extension updates and browser
+    // updates also fire onInstalled and must never reset the user's data.
+    await chrome.storage.local.set({
       completedPomodoros: 0,
-    },
-    notificationsEnabled: true,
-  });
+      totalFocusTime: 0,
+      timerState: {
+        isRunning: false,
+        isPaused: false,
+        endTime: null,
+        sessionType: 'work',
+        completedPomodoros: 0,
+        selectedTags: [],
+      },
+      notificationsEnabled: true,
+      installedAt: Date.now(),
+    });
+    return;
+  }
+
+  // Update / chrome_update: backfill installedAt for users who installed
+  // before it existed, without touching anything else.
+  const { installedAt } = await chrome.storage.local.get(['installedAt']);
+  if (typeof installedAt !== 'number') {
+    await chrome.storage.local.set({ installedAt: Date.now() });
+  }
 });
 
 // Update badge with remaining time
@@ -116,6 +129,7 @@ async function handleTimerComplete(state: TimerState) {
         sessionType: nextSession,
         completedPomodoros: newCount,
         currentSessionId: undefined, // Clear current session
+        selectedTags: state.selectedTags ?? [], // Keep tags for the next session
       },
       completedPomodoros: newCount,
     });
@@ -146,6 +160,7 @@ async function handleTimerComplete(state: TimerState) {
         sessionType: 'work',
         completedPomodoros: state.completedPomodoros,
         currentSessionId: undefined, // Clear current session
+        selectedTags: state.selectedTags ?? [], // Keep tags for the next session
       },
     });
     
@@ -278,29 +293,30 @@ async function handleStartSession(data: {
   console.log('📝 Session started:', sessionId, session.type);
 }
 
-// Handle session interruption (reset or pause)
+// Handle session interruption (reset): mark the current session record as
+// interrupted. Resolves only once all writes are done, so the popup can wait
+// for it before writing the idle state.
 async function handleInterruptSession() {
-  chrome.storage.local.get(['timerState'], async (result) => {
-    const state = result.timerState as TimerState;
-    
-    if (state.currentSessionId) {
-      await updateSession(state.currentSessionId, {
-        endTime: new Date().toISOString(),
-        completed: false,
-        interrupted: true,
-      });
-      
-      console.log('⏸️ Session interrupted:', state.currentSessionId);
-      
-      // Clear current session ID
-      chrome.storage.local.set({
-        timerState: {
-          ...state,
-          currentSessionId: undefined,
-        },
-      });
-    }
+  const { timerState } = await chrome.storage.local.get(['timerState']);
+  const sessionId = (timerState as TimerState | undefined)?.currentSessionId;
+  if (!sessionId) return;
+
+  await updateSession(sessionId, {
+    endTime: new Date().toISOString(),
+    completed: false,
+    interrupted: true,
   });
+  console.log('⏸️ Session interrupted:', sessionId);
+
+  // Re-read before writing and never write back the snapshot read above: the
+  // popup may have reset the timer meanwhile, and restoring the old state would
+  // bring the cancelled timer back. Only clear the id if it is still ours.
+  const latest = (await chrome.storage.local.get(['timerState'])).timerState as TimerState | undefined;
+  if (latest?.currentSessionId === sessionId) {
+    await chrome.storage.local.set({
+      timerState: { ...latest, currentSessionId: undefined },
+    });
+  }
 }
 
 // Export for use in other parts of the extension

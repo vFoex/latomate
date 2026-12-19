@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "LaTomate – Pomodoro Timer & Focus Heatmap",
+    "description": "Extension name shown in the Chrome Web Store and on the browser's extensions page. Max 75 characters."
+  },
+  "appDesc": {
+    "message": "A tiny Pomodoro timer that grows a GitHub-style heatmap of your focus. 100% offline: no account, no tracking, no network calls.",
+    "description": "Store summary shown under the name in the Chrome Web Store. Max 132 characters."
+  }
+}

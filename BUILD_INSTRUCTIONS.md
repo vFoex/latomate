@@ -55,13 +55,10 @@ web-ext run
 
 ## Differences from Chrome Build
 
-The Firefox build (`npm run build:firefox`) differs from Chrome (`npm run build:chrome`) in:
-- **No OAuth2**: Chrome Identity API not supported on Firefox
-- **No `identity` permission**: Removed from manifest
-- **No `host_permissions`**: No Google API calls needed
+Both builds request the same permissions (`storage`, `notifications`) and make no network calls. The Firefox build (`npm run build:firefox`) differs from Chrome (`npm run build:chrome`) only in:
+- **Background**: `background.scripts` (with `"type": "module"`) instead of `background.service_worker`, which Firefox does not support. Requires Firefox 112+.
+- **`browser_specific_settings`**: kept for Firefox (gecko ID, `strict_min_version`), stripped from the Chrome build.
 - **Output directory**: `dist-firefox/` instead of `dist/`
-
-Authentication features are automatically disabled in the Firefox build.
 
 ## Verify Build
 
@@ -73,8 +70,9 @@ cat dist-firefox/manifest.json
 You should see:
 - `"manifest_version": 3`
 - `"browser_specific_settings"` with `"gecko"` ID
-- Permissions: `["storage", "notifications"]` (no "identity")
-- No `oauth2` or `host_permissions` fields
+- `"background"` with `"scripts"` and `"type": "module"`
+- Permissions: `["storage", "notifications"]`
+- No `oauth2`, `identity` or `host_permissions` fields
 
 ## Clean Build
 

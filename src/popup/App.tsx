@@ -8,6 +8,7 @@ import { TagsSelector } from '../components/TagsSelector';
 import '../styles/icons.css';
 import '../popup/styles.css';
 import '../styles/tags.css';
+import Icon from '../components/Icon';
 
 type TimerState = 'idle' | 'running' | 'paused';
 type SessionType = 'work' | 'shortBreak' | 'longBreak';
@@ -31,6 +32,11 @@ function App() {
   const [resetClicked, setResetClicked] = useState(false);
   const [availableTags, setAvailableTags] = useState<SessionTag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+  // Keep <html lang> in step with the UI language (screen readers, hyphenation)
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Load state from storage on mount
   useEffect(() => {
@@ -242,6 +248,7 @@ function App() {
             endTime: null,
             sessionType: 'work',
             completedPomodoros: 0, // Reset completed pomodoros
+            selectedTags, // Tags are a preference, not timer state: keep them
           }
         });
         
@@ -256,28 +263,34 @@ function App() {
     
     // First reset: just reset the timer if it's running/paused
     if (timerState === 'running' || timerState === 'paused') {
-      // Notify background worker to mark session as interrupted
-      chrome.runtime.sendMessage({
-        action: 'interruptSession'
-      });
-      
-      getActiveTimerDurations().then((dur) => {
-        const workDuration = dur.work * 60;
-        
-        chrome.storage.local.set({
-          timerState: {
-            isRunning: false,
-            isPaused: false,
-            endTime: null,
-            sessionType: 'work',
-            completedPomodoros: completedPomodoros, // Keep current count
-          }
+      // Let the background worker mark the session as interrupted first, and
+      // only then write the idle state. Writing it right away let the worker's
+      // later write land last and bring the cancelled timer back.
+      chrome.runtime.sendMessage({ action: 'interruptSession' }, () => {
+        if (chrome.runtime.lastError) {
+          // Worker unreachable: still reset the timer.
+          console.warn('interruptSession failed:', chrome.runtime.lastError.message);
+        }
+
+        getActiveTimerDurations().then((dur) => {
+          const workDuration = dur.work * 60;
+
+          chrome.storage.local.set({
+            timerState: {
+              isRunning: false,
+              isPaused: false,
+              endTime: null,
+              sessionType: 'work',
+              completedPomodoros: completedPomodoros, // Keep current count
+              selectedTags, // Keep tags across resets
+            }
+          });
+
+          setTimerState('idle');
+          setSessionType('work');
+          setTimeLeft(workDuration);
+          setResetClicked(false);
         });
-        
-        setTimerState('idle');
-        setSessionType('work');
-        setTimeLeft(workDuration);
-        setResetClicked(false);
       });
       return;
     }
@@ -369,7 +382,7 @@ function App() {
               onClick={() => setMenuOpen(!menuOpen)}
               title="Menu"
             >
-              <span className="material-symbols-outlined">menu</span>
+              <Icon name="menu" />
             </button>
             {menuOpen && (
               <>
@@ -382,7 +395,7 @@ function App() {
                       setMenuOpen(false);
                     }}
                   >
-                    <span className="material-symbols-outlined menu-icon">bar_chart</span>
+                    <Icon name="bar_chart" className="menu-icon" />
                     <span className="menu-label">{getTranslation('menu.statistics', language)}</span>
                   </button>
                   <button 
@@ -392,7 +405,7 @@ function App() {
                       setMenuOpen(false);
                     }}
                   >
-                    <span className="material-symbols-outlined menu-icon">settings</span>
+                    <Icon name="settings" className="menu-icon" />
                     <span className="menu-label">{getTranslation('menu.settings', language)}</span>
                   </button>
                 </div>
