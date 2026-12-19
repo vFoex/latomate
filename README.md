@@ -1,182 +1,135 @@
 # LaTomate 🍅
 
-> An elegant and powerful Pomodoro extension for Chrome and Firefox to improve your focus and productivity
+**The Pomodoro timer that never phones home.**
 
+A small focus timer for Chrome that lives in your toolbar, grows a GitHub-style heatmap of your focus, and keeps everything on your device. No account, no tracking, no network requests.
+
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Add_to_Chrome-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)
 ![Version](https://img.shields.io/badge/version-0.6.2-red.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue)
-![React](https://img.shields.io/badge/React-18.3-61dafb)
-![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4)
-![Firefox](https://img.shields.io/badge/Firefox-Add--on-FF7139)
 
-## 🎯 What is LaTomate?
+**[Add to Chrome](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)** · [Website](https://vfoex.github.io/latomate/) · [FAQ](https://vfoex.github.io/latomate/faq/) · [Privacy policy](PRIVACY.md) · [Changelog](https://vfoex.github.io/latomate/changelog/)
 
-LaTomate is a modern browser extension that implements the Pomodoro Technique to help you stay focused and productive. Built with TypeScript and React, it combines ease of use with advanced features.
+<p align="center">
+  <img src="docs/assets/popup.png" width="250" alt="The LaTomate popup: a 25-minute work session, ready to start.">
+  &nbsp;
+  <img src="docs/assets/stats.png" width="540" alt="The Statistics page: the current streak, a heatmap of the past year, and totals for today, this week and this month.">
+</p>
 
-**Available for:**
-- 🌐 **Chrome** - [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl)
-- 🦊 **Firefox** - [Firefox Add-ons](https://addons.mozilla.org/) (coming soon)
+## ✨ What you get
 
-### ✨ Features
+- ⏱️ **Four rhythms**: Classic 25/5, Intensive 45/15, Developer 52/17, or Custom with your own durations. A longer break comes after every fourth work session; in Custom you choose when.
+- 🔥 **Streaks that make sense**: a day counts when you finish at least one work session. Breaks don't count, and today joins the streak as soon as you finish one.
+- 📅 **A year at a glance**: a GitHub-style heatmap of the last 365 days.
+- 🏷️ **Eight colour tags**: tag your sessions, then see where your hours actually went.
+- 📊 **Detailed stats**: daily, weekly and monthly totals, charts, and your full session history, filtered by date range, session type or tag.
+- 🔔 **Badge and notifications**: the toolbar shows the minutes left, and you'll know when a session or a break ends.
+- 🌓 **Light, dark or automatic**, in **English or French**.
 
-#### Current Version (v0.6.2)
-- ⏱️ **Multiple Timer Modes**
-  - 🍅 Classic Pomodoro (25/5/15)
-  - 💪 Intensive Mode (45/15/30)
-  - 💻 Developer Mode 52-17 (52/17/17)
-  - ⚙️ Custom Mode (define your own durations)
-- ⏸️ **Timer Controls**: Start/Pause/Reset with double-click reset all
-- 🔔 **Smart Notifications**: Customizable end-of-session alerts
-- 🏷️ **Tags System**
-  - Create custom tags to organize your sessions
-  - 8 color options for visual identification
-  - Filter statistics by tags
-  - Analyze productivity by category
-- 📅 **Custom Date Filters**: Select precise date ranges for detailed analysis
-- 📊 **Advanced Statistics**
-  - Overview with current streak and key metrics
-  - GitHub-style activity heatmap (365 days)
-  - Interactive charts (sessions over time, focus time, completion rate)
-  - Detailed session history with advanced filters
-  - Tag-based analytics and insights
-- 💬 **User Feedback System**: Rate, suggest features, or report bugs directly from the app
-- 🎨 **Modern UI**: Clean and minimalist interface; icons are bundled, so nothing loads from the network
-- 🌓 **Theme Support**: Light, Dark, and Auto (follows system)
-- 🌍 **Multi-language**: English and French
+## 🔒 Private by design
 
-#### Coming Soon
-- 🎵 Ambient sounds (rain, café, nature)
-- 📝 Note-taking during sessions
-- 🚫 Tab management and site blocking
-- 🤖 Integrated LLM assistant
+This is the extension's complete permission list, straight from [`manifest.json`](manifest.json):
 
-## 🚀 Installation
+```json
+"permissions": ["storage", "notifications"]
+```
 
-### For Users
+- No account, no sign-in, no analytics.
+- No network requests: every icon, font and script ships inside the extension.
+- No access to the websites you visit.
+- Your history stays in your browser's local extension storage. Sessions older than 400 days are removed automatically.
 
-**Chrome:**
-1. Download from the [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl)
-2. Click on the LaTomate icon in your toolbar
-3. Start your first focus session! 🍅
+Details are in the [privacy policy](PRIVACY.md).
 
-**Firefox:**
-1. Download from [Firefox Add-ons](https://addons.mozilla.org/) (coming soon)
-2. Click on the LaTomate icon in your toolbar
-3. Start your first focus session! 🍅
+## 🚀 Install
 
-### For Developers
+- **Chrome**: [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)
+- **Microsoft Edge**: install from the Chrome Web Store once you allow extensions from other stores.
+- **Firefox**: in preparation.
+
+Then click the 🍅 in your toolbar and press **Start**.
+
+## 📖 How to use
+
+1. **Pick a rhythm** in Settings → Timer.
+2. **Create tags** (optional) in Settings → Tags, for projects, clients or courses.
+3. **Start a session** from the popup and select the tags it belongs to.
+4. **Take the break** when the notification tells you to.
+5. **Open Statistics** from the popup menu to see your streak, heatmap, charts and history.
+
+**Reset** stops the current session. When the timer is already stopped, press Reset twice within two seconds to also set the completed-session counter back to zero.
+
+## 🗺️ Roadmap
+
+Planned, roughly in this order. There are no dates; the [changelog](https://vfoex.github.io/latomate/changelog/) lists what has shipped.
+
+- **A sturdier timer**: exact timing even when Chrome puts the background worker to sleep or the browser restarts.
+- **A lighter, more accessible build.**
+- **A keyboard shortcut** and a toolbar icon that shows your progress.
+- **Backup and restore** of your data, plus a CSV export for timesheets.
+- **New ways to see your progress**, including a weekly summary card you can share.
+- **Intentions**: note what you plan to do before a session, and what you got done after it.
+- **Firefox** version.
+- Maybe later: built-in ambient sounds, generated offline.
+
+Ideas are welcome in [Issues](https://github.com/vFoex/latomate/issues).
+
+## 🛠️ For developers
+
+Requirements: Node.js 18 or later.
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/latomate.git
-cd latomate/pomodoro_extension_app
-
-# Install dependencies
+git clone https://github.com/vFoex/latomate.git
+cd latomate
 npm install
 
-# Run in development mode
-npm run dev
-
-# Build for Chrome
-npm run build:chrome
-
-# Build for Firefox
-npm run build:firefox
-
-# Build both versions
-npm run build:all
+npm run dev            # development build
+npm run build:chrome   # production build in dist/
+npm run build:firefox  # production build in dist-firefox/
+npm run build:all      # both
 ```
 
-#### Load the Extension
+**Load it in Chrome:** open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked** and select `dist/`.
 
-**Chrome:**
-1. Open Chrome and go to `chrome://extensions/`
-2. Enable "Developer mode" in the top right
-3. Click "Load unpacked"
-4. Select the `dist` folder
+**Load it in Firefox (112 or later):** run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `dist-firefox/manifest.json`. Or run `cd dist-firefox && web-ext run`.
 
-**Firefox:**
-1. Run `npm run build:firefox`
-2. Open Firefox and go to `about:debugging#/runtime/this-firefox`
-3. Click "Load Temporary Add-on"
-4. Select `dist-firefox/manifest.json`
+See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for details.
 
-Or use web-ext:
-```bash
-cd dist-firefox && web-ext run
-```
+### Project layout
 
-See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed build instructions.
+| Path | What it holds |
+|---|---|
+| `src/popup/` | The toolbar popup |
+| `src/background/` | The service worker: timer, badge, notifications |
+| `src/stats/` | The Statistics page |
+| `src/options/` | The Settings page |
+| `src/components/`, `src/utils/`, `src/types/` | Shared UI, storage helpers, i18n and types |
+| `docs/` | The website, served by GitHub Pages |
+| `scripts/generate-demo-data.js` | Fills a test browser profile with a year of sample sessions, for screenshots |
 
-## 🛠️ Tech Stack
+### Tech stack
 
-- **TypeScript** - Type safety and better DX
-- **React 18** - Reactive and modern UI
-- **Vite** - Ultra-fast build tool
-- **@crxjs/vite-plugin** - Native Chrome Extension support
-- **Chrome Extension Manifest V3** - Latest API version
-
-## 📖 How to Use
-
-### Basic Usage
-
-1. **Choose your mode**: Select from Pomodoro, Intensive, 52-17, or Custom in Settings
-2. **Create tags** (optional): Organize your work with custom tags (Projects, Tasks, etc.)
-3. **Start a session**: Click the "Start" button and select relevant tags
-4. **Focus**: Work during your session without distractions
-5. **Take breaks**: Enjoy short breaks between sessions
-6. **Track progress**: View your statistics, filter by tags, and analyze productivity
-
-### Statistics Page
-
-Access detailed insights about your productivity:
-
-- **Overview Tab**: Current streak, today's stats, weekly and monthly summaries
-- **Activity Heatmap**: GitHub-style visualization of your last 365 days
-- **Details Tab**: Complete session history with advanced filters (date ranges, session types, tags)
-- **Tags Tab**: Analyze productivity by tags with detailed statistics
-- **Charts Tab**: Visual analytics with interactive graphs
-
-### Settings
-
-Customize LaTomate to your needs:
-
-- **Timer**: Choose your preferred work/break pattern
-- **Tags**: Create and manage custom tags for organizing your sessions
-- **Theme**: Light, Dark, or Auto (system preference)
-- **Language**: English or French
-- **Notifications**: Enable/disable session completion alerts
-- **Feedback**: Rate the app, suggest features, or report issues
-
-## 🎨 Screenshots
-
-![Screenshot](https://lh3.googleusercontent.com/AN8hGhPxgo_gP74Mx10u2LoqWvlx8jSvvZjGbavn15AsjAUCbPX4cgA-kLtQJHuAzYp-uLcxEqWYW-noOJmvl89SeEs=s1600-w1600-h1000)
+TypeScript 5.5 · React 18 · Vite 5 · [@crxjs/vite-plugin](https://github.com/crxjs/chrome-extension-tools) · Chrome Manifest V3
 
 ## 🤝 Contributing
 
-Contributions are welcome! Here's how to participate:
+Bug reports and ideas are welcome in [Issues](https://github.com/vFoex/latomate/issues) or through the [feedback form](https://forms.gle/zdiiA6m4pvs5zuxG9). For anything bigger than a small fix, please open an issue first so we can agree on the approach.
 
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+1. Fork the project.
+2. Create a branch (`git checkout -b feature/my-change`).
+3. Commit your changes.
+4. Push the branch and open a pull request.
 
-
-### Next Steps
-- [ ] Ambient sounds
-- [ ] Note-taking during sessions
-- [ ] Tab management and site blocking
+Please keep the privacy promise intact: no new permissions and no network requests without a discussion first.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
 
 ## 🙏 Acknowledgments
 
-- The Pomodoro Technique developed by Francesco Cirillo
-- The open-source community
-- All project contributors
+- The Pomodoro Technique, developed by Francesco Cirillo. Pomodoro® and Pomodoro Technique® are registered trademarks of Francesco Cirillo; LaTomate is not affiliated with him.
+- Everyone who has sent feedback, reported a bug or left a review.
 
 ## 📬 Contact
 
