@@ -2,7 +2,7 @@
 
 > An elegant and powerful Pomodoro extension for Chrome and Firefox to improve your focus and productivity
 
-![Version](https://img.shields.io/badge/version-0.6.1-red.svg)
+![Version](https://img.shields.io/badge/version-0.6.2-red.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
@@ -19,7 +19,7 @@ LaTomate is a modern browser extension that implements the Pomodoro Technique to
 
 ### ✨ Features
 
-#### Current Version (v0.6.0)
+#### Current Version (v0.6.2)
 - ⏱️ **Multiple Timer Modes**
   - 🍅 Classic Pomodoro (25/5/15)
   - 💪 Intensive Mode (45/15/30)
@@ -40,7 +40,7 @@ LaTomate is a modern browser extension that implements the Pomodoro Technique to
   - Detailed session history with advanced filters
   - Tag-based analytics and insights
 - 💬 **User Feedback System**: Rate, suggest features, or report bugs directly from the app
-- 🎨 **Modern UI**: Clean and minimalist interface with Material Icons
+- 🎨 **Modern UI**: Clean and minimalist interface; icons are bundled, so nothing loads from the network
 - 🌓 **Theme Support**: Light, Dark, and Auto (follows system)
 - 🌍 **Multi-language**: English and French
 
@@ -49,7 +49,6 @@ LaTomate is a modern browser extension that implements the Pomodoro Technique to
 - 📝 Note-taking during sessions
 - 🚫 Tab management and site blocking
 - 🤖 Integrated LLM assistant
-- ☁️ Cloud sync with Firebase
 
 ## 🚀 Installation
 
@@ -168,7 +167,6 @@ Contributions are welcome! Here's how to participate:
 - [ ] Ambient sounds
 - [ ] Note-taking during sessions
 - [ ] Tab management and site blocking
-- [ ] Cloud sync with Firebase
 
 ## 📄 License
 

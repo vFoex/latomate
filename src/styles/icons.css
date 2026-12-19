@@ -1,42 +1,33 @@
-/* Material Symbols Icons - Global Styles */
+/* Inline SVG icons (src/components/Icon.tsx) - Global Styles */
+/* The icon is sized by font-size: the SVG inside is 1em × 1em. */
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
+.icon {
+  display: inline-block;
   font-size: 24px;
   line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'liga';
   vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon > svg {
+  display: block;
+  width: 1em;
+  height: 1em;
 }
 
 /* Size variants */
-.material-symbols-outlined.icon-sm {
+.icon.icon-sm {
   font-size: 18px;
 }
 
-.material-symbols-outlined.icon-md {
+.icon.icon-md {
   font-size: 24px;
 }
 
-.material-symbols-outlined.icon-lg {
+.icon.icon-lg {
   font-size: 32px;
 }
 
-.material-symbols-outlined.icon-xl {
+.icon.icon-xl {
   font-size: 48px;
-}
-
-/* Fill variant (filled icons) */
-.material-symbols-outlined.filled {
-  font-variation-settings: 'FILL' 1;
 }

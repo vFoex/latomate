@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SessionTag } from '../types/settings';
 import { getTranslation } from '../utils/i18n';
+import Icon from './Icon';
 
 interface TagsSelectorProps {
   availableTags: SessionTag[];
@@ -62,9 +63,7 @@ export const TagsSelector: React.FC<TagsSelectorProps> = ({
               <span className="tags-count">{selectedTags.length}</span>
             )}
           </div>
-          <span className="material-symbols-outlined tags-toggle-icon">
-            expand_more
-          </span>
+          <Icon name="expand_more" className="tags-toggle-icon" />
         </button>
 
         {isOpen && (

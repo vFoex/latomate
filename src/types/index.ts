@@ -2,13 +2,10 @@
 // Central export file for all types
 
 // Timer types
-export type { TimerState, SessionType, TimerMode } from './timer';
+export type { SessionType, TimerMode } from './timer';
 
 // Session types
-export type { SessionRecord, SessionStats } from './session';
+export type { SessionRecord } from './session';
 
 // Settings types
-export type { PomodoroSettings } from './settings';
-
-// Storage types
-export type { StorageData } from './storage';
+export type { SessionTag, UserTags } from './settings';

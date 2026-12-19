@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Language, getTranslation } from '../utils/i18n';
+import Icon from './Icon';
 
 interface FeedbackSectionProps {
   language: Language;
@@ -28,12 +29,10 @@ export default function FeedbackSection({ language }: FeedbackSectionProps) {
     <div className="feedback-section">
       <div className="feedback-header" onClick={() => setExpanded(!expanded)}>
         <div className="feedback-title">
-          <span className="material-symbols-outlined icon-md">forum</span>
+          <Icon name="forum" className="icon-md" />
           <h3>{getTranslation('feedback.title', language)}</h3>
         </div>
-        <span className="material-symbols-outlined icon-sm">
-          {expanded ? 'expand_less' : 'expand_more'}
-        </span>
+        <Icon name={expanded ? 'expand_less' : 'expand_more'} className="icon-sm" />
       </div>
 
       {expanded && (
@@ -44,17 +43,17 @@ export default function FeedbackSection({ language }: FeedbackSectionProps) {
 
           <div className="feedback-actions">
             <button className="feedback-button primary" onClick={handleRateClick}>
-              <span className="material-symbols-outlined icon-sm">star</span>
+              <Icon name="star" className="icon-sm" />
               {getTranslation('feedback.rate', language)}
             </button>
 
             <button className="feedback-button" onClick={handleFeedbackClick}>
-              <span className="material-symbols-outlined icon-sm">lightbulb</span>
+              <Icon name="lightbulb" className="icon-sm" />
               {getTranslation('feedback.suggest', language)}
             </button>
 
             <button className="feedback-button" onClick={handleGitHubClick}>
-              <span className="material-symbols-outlined icon-sm">bug_report</span>
+              <Icon name="bug_report" className="icon-sm" />
               {getTranslation('feedback.bug', language)}
             </button>
           </div>

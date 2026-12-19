@@ -6,9 +6,11 @@ import { getStoredTheme, applyTheme, watchSystemTheme } from '../utils/theme';
 import type { SessionRecord, SessionType, TimerMode } from '../types';
 import type { SessionTag } from '../types/settings';
 import { getUserTags } from '../utils/tags';
+import { computeStreak } from '../utils/streak';
 import PageLayout from '../components/PageLayout';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import './stats.css';
+import Icon from '../components/Icon';
 
 type Tab = 'overview' | 'details' | 'charts' | 'tags';
 
@@ -22,6 +24,11 @@ function StatsPage() {
   const [language, setLanguage] = useState<Language>('en');
   const [loading, setLoading] = useState(true);
   const [availableTags, setAvailableTags] = useState<SessionTag[]>([]);
+
+  // Keep <html lang> in step with the UI language (screen readers, hyphenation)
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     // Load language
@@ -127,7 +134,7 @@ function StatsPage() {
         ) : sessions.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">
-              <span className="material-symbols-outlined icon-xl">insights</span>
+              <Icon name="insights" className="icon-xl" />
             </div>
             <h2 className="empty-state-title">No sessions yet</h2>
             <p className="empty-state-text">
@@ -169,29 +176,9 @@ function OverviewTab({ sessions, language }: { sessions: SessionRecord[]; langua
   const monthCompleted = monthSessions.filter(s => s.completed && s.type === 'work');
   const monthFocusTime = monthCompleted.reduce((total, s) => total + (s.duration || 0), 0);
 
-  // Calculate streak (consecutive days with at least one completed session)
-  const calculateStreak = () => {
-    if (sessions.length === 0) return 0;
-    
-    const completedByDate = new Map<string, boolean>();
-    sessions.filter(s => s.completed).forEach(s => {
-      const date = new Date(s.startTime).toDateString();
-      completedByDate.set(date, true);
-    });
-
-    let streak = 0;
-    const checkDate = new Date(now);
-    checkDate.setHours(0, 0, 0, 0);
-
-    while (completedByDate.has(checkDate.toDateString())) {
-      streak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    }
-
-    return streak;
-  };
-
-  const currentStreak = calculateStreak();
+  // Streak: consecutive days with a completed work session. If today is still
+  // empty the streak counts up to yesterday and is flagged "at risk".
+  const { current: currentStreak, atRisk: streakAtRisk } = computeStreak(sessions, now);
 
   // Format time helper (duration is in seconds)
   const formatTime = (seconds: number) => {
@@ -214,12 +201,15 @@ function OverviewTab({ sessions, language }: { sessions: SessionRecord[]; langua
         {/* Current Streak Card */}
         <div className="stat-card stat-card-highlight">
           <div className="stat-card-header">
-            <span className="stat-card-icon material-symbols-outlined">local_fire_department</span>
+            <Icon name="local_fire_department" className="stat-card-icon" />
             <h3>{t('stats.currentStreak')}</h3>
           </div>
           <div className="stat-card-content stat-card-center">
             <div className="streak-value">{currentStreak}</div>
             <div className="streak-label">{t('stats.days')}</div>
+            {streakAtRisk && (
+              <div className="streak-hint">{t('stats.streakAtRisk')}</div>
+            )}
           </div>
         </div>
 
@@ -232,7 +222,7 @@ function OverviewTab({ sessions, language }: { sessions: SessionRecord[]; langua
         {/* Today Card */}
         <div className="stat-card">
           <div className="stat-card-header">
-            <span className="stat-card-icon material-symbols-outlined">calendar_today</span>
+            <Icon name="calendar_today" className="stat-card-icon" />
             <h3>{t('stats.today')}</h3>
           </div>
           <div className="stat-card-content">
@@ -254,7 +244,7 @@ function OverviewTab({ sessions, language }: { sessions: SessionRecord[]; langua
         {/* This Week Card */}
         <div className="stat-card">
           <div className="stat-card-header">
-            <span className="stat-card-icon material-symbols-outlined">bar_chart</span>
+            <Icon name="bar_chart" className="stat-card-icon" />
             <h3>{t('stats.thisWeek')}</h3>
           </div>
           <div className="stat-card-content">
@@ -276,7 +266,7 @@ function OverviewTab({ sessions, language }: { sessions: SessionRecord[]; langua
         {/* This Month Card */}
         <div className="stat-card">
           <div className="stat-card-header">
-            <span className="stat-card-icon material-symbols-outlined">trending_up</span>
+            <Icon name="trending_up" className="stat-card-icon" />
             <h3>{t('stats.thisMonth')}</h3>
           </div>
           <div className="stat-card-content">
@@ -392,7 +382,7 @@ function ActivityHeatmap({ sessions, language }: { sessions: SessionRecord[]; la
     <div className="activity-heatmap">
       <div className="heatmap-header">
         <h3 className="heatmap-title">
-          <span className="material-symbols-outlined icon-md">calendar_month</span>
+          <Icon name="calendar_month" className="icon-md" />
           {t('stats.activityHeatmap') || 'Activity Heatmap'}
         </h3>
         <div className="heatmap-summary">
@@ -691,15 +681,15 @@ function DetailsTab({ _sessions, _language, _availableTags }: { _sessions: Sessi
                   <td>
                     {session.completed ? (
                       <span className="status-badge status-completed">
-                        <span className="material-symbols-outlined icon-sm">check_circle</span> Completed
+                        <Icon name="check_circle" className="icon-sm" /> Completed
                       </span>
                     ) : session.interrupted ? (
                       <span className="status-badge status-interrupted">
-                        <span className="material-symbols-outlined icon-sm">pause_circle</span> Interrupted
+                        <Icon name="pause_circle" className="icon-sm" /> Interrupted
                       </span>
                     ) : (
                       <span className="status-badge status-pending">
-                        <span className="material-symbols-outlined icon-sm">pending</span> Pending
+                        <Icon name="pending" className="icon-sm" /> Pending
                       </span>
                     )}
                   </td>
@@ -846,7 +836,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
       <div className="charts-tab">
         <div className="empty-state">
           <div className="empty-state-icon">
-            <span className="material-symbols-outlined icon-xl">insights</span>
+            <Icon name="insights" className="icon-xl" />
           </div>
           <h2 className="empty-state-title">No data to display</h2>
           <p className="empty-state-text">
@@ -863,7 +853,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
         {/* Sessions Over Time */}
         <div className="chart-card chart-card-wide">
           <h3 className="chart-title">
-            <span className="material-symbols-outlined icon-md">bar_chart</span> {t('stats.charts.sessionsOverTime')} - {t('stats.charts.last7days')}
+            <Icon name="bar_chart" className="icon-md" /> {t('stats.charts.sessionsOverTime')} - {t('stats.charts.last7days')}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={last7DaysData}>
@@ -887,7 +877,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
         {/* Focus Time by Day */}
         <div className="chart-card chart-card-wide">
           <h3 className="chart-title">
-            <span className="material-symbols-outlined icon-md">schedule</span> {t('stats.charts.focusTimeByDay')} - {t('stats.charts.last7days')}
+            <Icon name="schedule" className="icon-md" /> {t('stats.charts.focusTimeByDay')} - {t('stats.charts.last7days')}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={focusTimeData}>
@@ -918,7 +908,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
         {/* Sessions by Type */}
         <div className="chart-card">
           <h3 className="chart-title">
-            <span className="material-symbols-outlined icon-md">pie_chart</span> {t('stats.charts.sessionsByType')}
+            <Icon name="pie_chart" className="icon-md" /> {t('stats.charts.sessionsByType')}
           </h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
@@ -950,7 +940,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
         {/* Completion Rate */}
         <div className="chart-card">
           <h3 className="chart-title">
-            <span className="material-symbols-outlined icon-md">check_circle</span> {t('stats.charts.completionRate')} - {t('stats.charts.last30days')}
+            <Icon name="check_circle" className="icon-md" /> {t('stats.charts.completionRate')} - {t('stats.charts.last30days')}
           </h3>
           <div className="completion-rate-display">
             <div className="completion-circle">
@@ -979,11 +969,11 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
             </div>
             <p className="completion-description">
               {completionRate >= 80 ? (
-                <><span className="material-symbols-outlined icon-sm">celebration</span> Excellent!</>
+                <><Icon name="celebration" className="icon-sm" /> Excellent!</>
               ) : completionRate >= 60 ? (
-                <><span className="material-symbols-outlined icon-sm">thumb_up</span> Good job!</>
+                <><Icon name="thumb_up" className="icon-sm" /> Good job!</>
               ) : (
-                <><span className="material-symbols-outlined icon-sm">fitness_center</span> Keep going!</>
+                <><Icon name="fitness_center" className="icon-sm" /> Keep going!</>
               )}
             </p>
           </div>
@@ -1122,7 +1112,7 @@ function TagsTab({ _sessions, language, _availableTags }: { _sessions: SessionRe
       {tagStats.length === 0 ? (
         <div className="empty-state" style={{ marginTop: '40px' }}>
           <div className="empty-state-icon">
-            <span className="material-symbols-outlined icon-xl">label</span>
+            <Icon name="label" className="icon-xl" />
           </div>
           <h3 className="empty-state-title">No tagged sessions yet</h3>
           <p className="empty-state-text">Add tags to your sessions to see statistics here</p>
