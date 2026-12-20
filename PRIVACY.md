@@ -19,6 +19,7 @@ Your timer state, settings, tags and session history are stored only on your dev
 LaTomate requests only these permissions:
 - **Storage**: to save your timer state, preferences and session history on your device
 - **Notifications**: to tell you when a work session or a break is complete
+- **Alarms**: to end a session on time, even when the browser puts the extension's background script to sleep
 
 LaTomate does not request access to the websites you visit and cannot read or change their content.
 

@@ -1,6 +1,7 @@
 // Daily streak calculation for the Statistics page.
 
 import type { SessionRecord } from '../types';
+import { addDays, localDateKey, sessionDayKey } from './dates';
 
 export interface StreakInfo {
   /** Consecutive days with at least one completed work session. */
@@ -15,29 +16,27 @@ export interface StreakInfo {
 /**
  * Counts consecutive local calendar days (ending today, or yesterday if today is
  * still empty) that contain at least one completed work session. Breaks don't count.
+ * A session's day is the one stored with it, so travelling doesn't change the streak.
  */
 export function computeStreak(
-  sessions: ReadonlyArray<Pick<SessionRecord, 'type' | 'completed' | 'startTime'>>,
+  sessions: ReadonlyArray<Pick<SessionRecord, 'type' | 'completed' | 'startTime' | 'localDate'>>,
   now: Date = new Date(),
 ): StreakInfo {
   const activeDays = new Set<string>();
   for (const session of sessions) {
     if (session.completed && session.type === 'work') {
-      activeDays.add(new Date(session.startTime).toDateString());
+      activeDays.add(sessionDayKey(session));
     }
   }
 
-  // Local midnight today; setDate() keeps it on local midnight across DST changes.
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayDone = activeDays.has(day.toDateString());
-  if (!todayDone) {
-    day.setDate(day.getDate() - 1);
-  }
+  const today = localDateKey(now);
+  const todayDone = activeDays.has(today);
+  let day = todayDone ? today : addDays(today, -1);
 
   let current = 0;
-  while (activeDays.has(day.toDateString())) {
+  while (activeDays.has(day)) {
     current++;
-    day.setDate(day.getDate() - 1);
+    day = addDays(day, -1);
   }
 
   return { current, atRisk: !todayDone && current > 0 };

@@ -55,7 +55,7 @@ web-ext run
 
 ## Differences from Chrome Build
 
-Both builds request the same permissions (`storage`, `notifications`) and make no network calls. The Firefox build (`npm run build:firefox`) differs from Chrome (`npm run build:chrome`) only in:
+Both builds request the same permissions (`storage`, `notifications`, `alarms`) and make no network calls. Production builds also set a strict content security policy (`content_security_policy.extension_pages` in `vite.config.ts`); `npm run dev` leaves it out because the dev server needs a websocket. The Firefox build (`npm run build:firefox`) differs from Chrome (`npm run build:chrome`) only in:
 - **Background**: `background.scripts` (with `"type": "module"`) instead of `background.service_worker`, which Firefox does not support. Requires Firefox 112+.
 - **`browser_specific_settings`**: kept for Firefox (gecko ID, `strict_min_version`), stripped from the Chrome build.
 - **Output directory**: `dist-firefox/` instead of `dist/`
@@ -71,7 +71,8 @@ You should see:
 - `"manifest_version": 3`
 - `"browser_specific_settings"` with `"gecko"` ID
 - `"background"` with `"scripts"` and `"type": "module"`
-- Permissions: `["storage", "notifications"]`
+- Permissions: `["storage", "notifications", "alarms"]`
+- `"content_security_policy"` with `"extension_pages"` starting `default-src 'none'`
 - No `oauth2`, `identity` or `host_permissions` fields
 
 ## Clean Build

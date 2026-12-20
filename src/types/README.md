@@ -8,10 +8,13 @@ Ce dossier contient tous les types TypeScript pour LaTomate, organisés par cat�
 Types liés au fonctionnement du timer :
 - `SessionType` - Type de session (work, shortBreak, longBreak)
 - `TimerMode` - Mode du timer (pomodoro, intensive, 52-17, custom)
+- `TimerStatus` - État du timer (idle, running, paused)
+- `TimerStateV2` - L'état du timer stocké sous la clé `timerState` (schéma v2). Seul le service worker l'écrit ; on le lit avec `normalizeTimerState()` (`src/background/timerEngine.ts`)
 
 ### `session.ts`
 Types liés à l'enregistrement et aux statistiques des sessions :
-- `SessionRecord` - Enregistrement complet d'une session
+- `SessionRecord` - Enregistrement complet d'une session. Champs du schéma v2 : `status`, `localDate`, `tzOffsetMin`, `focusSec`
+- `SessionStatus` - Issue d'une session (completed, interrupted, abandoned)
 
 ### `settings.ts`
 Types liés aux tags de l'utilisateur :

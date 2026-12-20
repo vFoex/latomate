@@ -51,9 +51,13 @@ const translations: Translations = {
     en: 'Reset',
     fr: 'Reset',
   },
-  'button.reinit': {
-    en: 'Reinit',
-    fr: 'Réinitialiser',
+  'button.skipBreak': {
+    en: 'Skip break',
+    fr: 'Passer la pause',
+  },
+  'button.newCycle': {
+    en: 'New cycle',
+    fr: 'Nouveau cycle',
   },
 
   // Menu
@@ -65,6 +69,34 @@ const translations: Translations = {
     en: 'Settings',
     fr: 'Paramètres',
   },
+  'menu.share': {
+    en: 'Share LaTomate',
+    fr: 'Partager LaTomate',
+  },
+  'menu.shareCopied': {
+    en: 'Link copied!',
+    fr: 'Lien copié !',
+  },
+  'review.message': {
+    en: '🍅 {count} tomatoes harvested! If LaTomate helps you focus, a 10-second review helps a one-person project more than you\'d think.',
+    fr: '🍅 {count} tomates récoltées ! Si LaTomate vous aide, un avis de 10 secondes compte énormément pour un projet fait par une seule personne.',
+  },
+  'review.leave': {
+    en: 'Leave a review',
+    fr: 'Laisser un avis',
+  },
+  'review.later': {
+    en: 'Later',
+    fr: 'Plus tard',
+  },
+  'review.never': {
+    en: 'Don\'t ask again',
+    fr: 'Ne plus demander',
+  },
+  'popup.error': {
+    en: 'The timer didn\'t respond. Please try again.',
+    fr: 'Le minuteur n\'a pas répondu. Veuillez réessayer.',
+  },
 
   // Stats
   'stats.completedPomodoros': {
@@ -73,13 +105,33 @@ const translations: Translations = {
   },
 
   // Notifications
-  'notification.workComplete': {
-    en: 'Work session complete! Take a break.',
-    fr: 'Session de travail terminée ! Prenez une pause.',
+  'notification.work.title': {
+    en: 'Work session complete 🍅',
+    fr: 'Session de travail terminée 🍅',
   },
-  'notification.breakComplete': {
-    en: 'Break complete! Ready for a new session?',
-    fr: 'Pause terminée ! Prêt pour une nouvelle session ?',
+  'notification.work.message': {
+    en: 'Great job! Time for a break.',
+    fr: 'Bravo ! C\'est l\'heure de la pause.',
+  },
+  'notification.break.title': {
+    en: 'Break over',
+    fr: 'Pause terminée',
+  },
+  'notification.break.message': {
+    en: 'Ready for the next session?',
+    fr: 'Prêt pour la prochaine session ?',
+  },
+  'notification.away.title': {
+    en: 'Completed while you were away',
+    fr: 'Terminée pendant votre absence',
+  },
+  'notification.away.work': {
+    en: 'Your work session ended at {time}. Time for a break.',
+    fr: 'Votre session de travail s\'est terminée à {time}. C\'est l\'heure de la pause.',
+  },
+  'notification.away.break': {
+    en: 'Your break ended at {time}.',
+    fr: 'Votre pause s\'est terminée à {time}.',
   },
 
   // Options Page
@@ -389,7 +441,7 @@ const translations: Translations = {
     fr: 'Moins',
   },
   'stats.more': {
-    en: 'Plus',
+    en: 'More',
     fr: 'Plus',
   },
 
@@ -418,6 +470,65 @@ const translations: Translations = {
     en: '💡 Your suggestions directly influence our roadmap!',
     fr: '💡 Vos suggestions influencent directement notre feuille de route !',
   },
+
+  // Statistics page
+  'stats.loading': { en: 'Loading statistics…', fr: 'Chargement des statistiques…' },
+  'stats.empty.title': { en: 'No sessions yet', fr: 'Aucune session pour l\'instant' },
+  'stats.empty.text': {
+    en: 'Start a Pomodoro session to see your statistics here!',
+    fr: 'Lancez une session Pomodoro pour voir vos statistiques ici !',
+  },
+  'stats.filter.date': { en: 'Date:', fr: 'Date :' },
+  'stats.filter.all': { en: 'All time', fr: 'Depuis le début' },
+  'stats.filter.today': { en: 'Today', fr: 'Aujourd\'hui' },
+  'stats.filter.week': { en: 'Last 7 days', fr: '7 derniers jours' },
+  'stats.filter.month': { en: 'Last 30 days', fr: '30 derniers jours' },
+  'stats.filter.custom': { en: 'Custom period', fr: 'Période personnalisée' },
+  'stats.filter.from': { en: 'From:', fr: 'Du :' },
+  'stats.filter.to': { en: 'To:', fr: 'Au :' },
+  'stats.filter.type': { en: 'Type:', fr: 'Type :' },
+  'stats.filter.allTypes': { en: 'All types', fr: 'Tous les types' },
+  'stats.filter.mode': { en: 'Mode:', fr: 'Mode :' },
+  'stats.filter.allModes': { en: 'All modes', fr: 'Tous les modes' },
+  'stats.filter.results': { en: 'Showing {shown} of {total} sessions', fr: '{shown} sessions affichées sur {total}' },
+  'stats.details.noResults': { en: 'No sessions found', fr: 'Aucune session trouvée' },
+  'stats.details.noResultsText': { en: 'Try adjusting your filters', fr: 'Essayez de modifier vos filtres' },
+  'stats.table.type': { en: 'Type', fr: 'Type' },
+  'stats.table.mode': { en: 'Mode', fr: 'Mode' },
+  'stats.table.start': { en: 'Start time', fr: 'Début' },
+  'stats.table.duration': { en: 'Duration', fr: 'Durée' },
+  'stats.table.status': { en: 'Status', fr: 'Statut' },
+  'stats.table.tags': { en: 'Tags', fr: 'Tags' },
+  'stats.table.actions': { en: 'Actions', fr: 'Actions' },
+  'stats.status.completed': { en: 'Completed', fr: 'Terminée' },
+  'stats.status.interrupted': { en: 'Interrupted', fr: 'Interrompue' },
+  'stats.status.pending': { en: 'In progress', fr: 'En cours' },
+  'stats.delete.title': { en: 'Delete session', fr: 'Supprimer la session' },
+  'stats.delete.confirm': {
+    en: 'Delete this session? This can\'t be undone.',
+    fr: 'Supprimer cette session ? Cette action est définitive.',
+  },
+  'stats.delete.failed': {
+    en: 'The session couldn\'t be deleted. Please try again.',
+    fr: 'La session n\'a pas pu être supprimée. Veuillez réessayer.',
+  },
+  'stats.charts.noData': { en: 'No data to display', fr: 'Aucune donnée à afficher' },
+  'stats.charts.noDataText': {
+    en: 'Complete some sessions to see your charts and analytics!',
+    fr: 'Terminez quelques sessions pour voir vos graphiques et analyses !',
+  },
+  'stats.tags.average': { en: 'Avg. per session', fr: 'Moyenne par session' },
+  'stats.charts.excellent': { en: 'Excellent!', fr: 'Excellent !' },
+  'stats.charts.goodJob': { en: 'Good job!', fr: 'Bien joué !' },
+  'stats.charts.keepGoing': { en: 'Keep going!', fr: 'Continuez !' },
+  'stats.tags.emptyTitle': { en: 'No tagged sessions yet', fr: 'Aucune session avec un tag pour l\'instant' },
+  'stats.tags.emptyText': {
+    en: 'Add tags to your sessions to see statistics here',
+    fr: 'Ajoutez des tags à vos sessions pour voir leurs statistiques ici',
+  },
+  'stats.tags.sessions': { en: 'Sessions', fr: 'Sessions' },
+  'stats.tags.totalTime': { en: 'Total time', fr: 'Temps total' },
+  'stats.tags.completionRate': { en: 'Completion rate', fr: 'Taux de réussite' },
 };
 
 export function getTranslation(key: string, lang: Language = 'en'): string {

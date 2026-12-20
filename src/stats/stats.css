@@ -765,37 +765,43 @@ body {
   display: flex;
   gap: 4px;
   margin-bottom: 4px;
-  margin-left: 40px;
-  justify-content: flex-end;
 }
 
 .month-label {
   font-size: 12px;
   color: var(--text-secondary);
   font-weight: 500;
-  min-height: 18px;
+  height: 18px;
+  line-height: 18px;
   width: 15px;
   flex-shrink: 0;
   text-align: left;
+  white-space: nowrap;
 }
 
 .heatmap-container {
-  overflow-x: hidden;
+  display: flex;
+  gap: 8px;
   margin-bottom: 12px;
   padding-right: 4px;
 }
 
-.heatmap-grid-wrapper {
+/* Months and weeks, right-aligned: what doesn't fit is cut off on the left
+   (the oldest weeks), never the day labels or this week. */
+.heatmap-weeks {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
-  gap: 8px;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .heatmap-days {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 0;
+  padding-top: 22px; /* the month row: 18px + 4px */
   flex-shrink: 0;
 }
 
@@ -834,6 +840,12 @@ body {
 
 [data-theme="dark"] .heatmap-cell {
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Blank cells before the first day and after today keep the grid aligned. */
+.heatmap-cell-pad {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .heatmap-cell:hover {
@@ -946,14 +958,6 @@ body {
     align-items: flex-start;
   }
   
-  .heatmap-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  
-  .heatmap-months {
-    margin-left: 32px;
-  }
 }
 
 /* Tags Tab Styles */

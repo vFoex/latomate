@@ -2,10 +2,10 @@
 // Central export file for all types
 
 // Timer types
-export type { SessionType, TimerMode } from './timer';
+export type { SessionType, TimerMode, TimerStatus, TimerStateV2 } from './timer';
 
 // Session types
-export type { SessionRecord } from './session';
+export type { SessionRecord, SessionStatus } from './session';
 
 // Settings types
 export type { SessionTag, UserTags } from './settings';

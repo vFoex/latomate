@@ -8,6 +8,7 @@
   --shadow-color: rgba(0, 0, 0, 0.05);
   --shadow-color-medium: rgba(0, 0, 0, 0.08);
   --shadow-color-strong: rgba(0, 0, 0, 0.1);
+  --border-color: rgba(0, 0, 0, 0.1);
 }
 
 [data-theme="dark"] {
@@ -20,6 +21,7 @@
   --shadow-color: rgba(0, 0, 0, 0.3);
   --shadow-color-medium: rgba(0, 0, 0, 0.4);
   --shadow-color-strong: rgba(0, 0, 0, 0.5);
+  --border-color: rgba(255, 255, 255, 0.1);
 }
 
 * {
@@ -35,7 +37,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   width: 360px;
-  overflow: hidden;
+  /* Content fits the 600 px popup limit; scroll rather than cut anything off if not. */
+  overflow-x: hidden;
+  overflow-y: auto;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -253,7 +257,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  gap: 24px;
+  gap: 20px;
 }
 
 .timer-display {
@@ -412,53 +416,68 @@ body {
 .tagline a:hover::after {
   width: 100%;
 }
-/* Tags Section */
-.tags-section {
-  padding: 16px 20px;
-  background: var(--bg-card);
-  border-top: 1px solid var(--shadow-color);
-  margin-top: auto;
-  transition: background-color 0.3s ease;
+/* Buttons wait for the first timer state */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
 }
 
-.tags-label {
+.popup-error {
+  margin: 0;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  transition: color 0.3s ease;
+  color: #c0392b;
+  text-align: center;
 }
 
-.tags-list {
+/* Review prompt (shown at most twice, after a completed work session) */
+.review-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--shadow-color-medium);
+}
+
+.review-text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.review-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
-.tag-badge {
-  padding: 6px 12px;
-  border: 2px solid;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+.review-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   background: transparent;
-  
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  
-  &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  }
-  
-  &.selected {
-    box-shadow: 0 2px 6px var(--shadow-color-medium);
-  }
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.review-btn-primary {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+}
+
+.review-btn-quiet {
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.review-btn:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
