@@ -1,120 +1,220 @@
-// Script de génération de données de démo pour screenshots
-// À copier-coller dans la console DevTools de l'extension
+// LaTomate demo data, for store screenshots.
+//
+// HOW TO USE
+// 1. Use a separate Chrome profile: this REPLACES the profile's sessions, tags
+//    and timer state. What was there before is copied to `demoBackup`
+//    (restore snippet at the bottom of this file).
+// 2. Open the extension's Statistics or Options page, right-click → Inspect,
+//    and paste this whole file into the Console.
+// 3. Close and reopen the popup and the Statistics page.
+//
+// WHAT YOU GET (seeded: every run produces the same year, so the English and
+// French screenshot sets match)
+// - About a year of sessions, lighter on weekends, with gaps
+// - A 23-day streak that includes today (the day before it is empty)
+// - A best day of exactly 9 completed work sessions
+// - 8 tags with realistic names, used unevenly; "Deep work" is preselected
+// Run it after 2 am, so today's sessions fit before the current time.
+//
+// Format: matches src/types/session.ts (SessionRecord) and
+// src/types/settings.ts (UserTags). Durations are in seconds, times are ISO.
 
 (async function generateDemoData() {
-  console.log('🍅 Démarrage génération de données...');
+  const SEED = 20261219;
+  const DAYS = 365;
+  const STREAK_DAYS = 23; // today plus the 22 days before it
+  const BEST_DAY_AGO = 47; // the day with exactly 9 completed work sessions
+  const BEST_DAY_SESSIONS = 9;
 
-  // 1. VÉRIFIER LE STORAGE ACTUEL
-  const current = await chrome.storage.local.get(null);
-  console.log('📦 Storage actuel:', Object.keys(current));
-  
-  // 2. CRÉER LES TAGS
-  const demoTags = [
-    { name: 'Development', color: '#3498db' },
-    { name: 'Design', color: '#9b59b6' },
-    { name: 'Writing', color: '#e67e22' },
-    { name: 'Meeting', color: '#e74c3c' },
-    { name: 'Learning', color: '#2ecc71' },
-    { name: 'Client Work', color: '#f39c12' },
-    { name: 'Research', color: '#1abc9c' },
-    { name: 'Planning', color: '#34495e' }
-  ];
-
-  const createdTags = demoTags.map((tag, index) => ({
-    id: `tag_${Date.now() + index}`,
-    name: tag.name,
-    color: tag.color,
-    createdAt: Date.now() + index
-  }));
-
-  console.log('🏷️ Tags à créer:', createdTags);
-
-  // 3. SAUVEGARDER LES TAGS
-  await chrome.storage.local.set({ userTags: createdTags });
-  console.log('✅ Tags sauvegardés');
-
-  // 4. VÉRIFIER QUE LES TAGS SONT BIEN SAUVEGARDÉS
-  const checkTags = await chrome.storage.local.get('userTags');
-  console.log('✔️ Tags dans storage après sauvegarde:', checkTags.userTags);
-
-  // 5. GÉNÉRER DES SESSIONS AVEC TAGS
-  const existingSessions = current.sessions || [];
-  console.log(`📝 Sessions existantes: ${existingSessions.length}`);
-
-  const newSessions = [];
-  const now = Date.now();
-  const sessionTypes = ['work', 'shortBreak', 'longBreak'];
-  const durations = { 
-    work: 25 * 60 * 1000, 
-    shortBreak: 5 * 60 * 1000, 
-    longBreak: 15 * 60 * 1000 
+  // Small seeded PRNG (mulberry32), so the output is reproducible.
+  let state = SEED;
+  const rand = () => {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const randInt = (min, max) => min + Math.floor(rand() * (max - min + 1));
+  const weighted = (items) => {
+    const total = items.reduce((sum, item) => sum + item.weight, 0);
+    let r = rand() * total;
+    for (const item of items) {
+      r -= item.weight;
+      if (r < 0) return item;
+    }
+    return items[items.length - 1];
   };
 
-  // Créer 60 sessions sur les 30 derniers jours
-  for (let i = 0; i < 60; i++) {
-    const daysAgo = Math.floor(Math.random() * 30);
-    const hoursOffset = 9 + Math.floor(Math.random() * 8); // 9h-17h
-    const minutesOffset = Math.floor(Math.random() * 60);
-    
-    const sessionDate = new Date(now - daysAgo * 24 * 60 * 60 * 1000);
-    sessionDate.setHours(hoursOffset, minutesOffset, 0, 0);
-    
-    const sessionType = i % 4 === 3 ? 'longBreak' : (i % 4 === 0 ? 'work' : 'shortBreak');
-    const duration = durations[sessionType];
-    const startTime = sessionDate.getTime();
-    const endTime = startTime + duration;
+  const now = new Date();
+  const MINUTE = 60 * 1000;
+  const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
 
-    // Ajouter 1-3 tags aléatoires pour les sessions de travail
-    const sessionTags = [];
-    if (sessionType === 'work') {
-      const numTags = 1 + Math.floor(Math.random() * 3); // 1-3 tags
-      const shuffled = [...createdTags].sort(() => 0.5 - Math.random());
-      for (let j = 0; j < numTags; j++) {
-        sessionTags.push(shuffled[j].id);
+  // 1. Tags: the colours are the extension's own 8 defaults.
+  const tagDefs = [
+    { key: 'client', name: 'Client A', color: '#3498db', weight: 30 },
+    { key: 'deep', name: 'Deep work', color: '#e74c3c', weight: 20 },
+    { key: 'thesis', name: 'Thesis', color: '#9b59b6', weight: 18 },
+    { key: 'side', name: 'Side project', color: '#2ecc71', weight: 14 },
+    { key: 'writing', name: 'Writing', color: '#e67e22', weight: 6 },
+    { key: 'learning', name: 'Learning', color: '#1abc9c', weight: 5 },
+    { key: 'reading', name: 'Reading', color: '#f39c12', weight: 4 },
+    { key: 'admin', name: 'Admin', color: '#34495e', weight: 3 },
+  ];
+  const tags = tagDefs.map((def, i) => ({
+    id: `tag_demo_${def.key}`,
+    name: def.name,
+    color: def.color,
+    createdAt: new Date(yearAgo.getTime() + i * MINUTE).toISOString(),
+  }));
+  const tagChoices = tagDefs.map((def, i) => ({ id: tags[i].id, weight: def.weight }));
+
+  // 2. Timer modes, in minutes (src/utils/timerModes.ts).
+  const modes = [
+    { id: 'pomodoro', work: 25, short: 5, long: 15, weight: 75 },
+    { id: 'intensive', work: 45, short: 15, long: 30, weight: 12 },
+    { id: '52-17', work: 52, short: 17, long: 17, weight: 13 },
+  ];
+
+  // 3. Sessions, day by day, oldest first.
+  const sessions = [];
+  let idCounter = 0;
+  const addSession = (type, timerMode, start, durationSec, completed, tagIds) => {
+    sessions.push({
+      id: `session_${start.getTime()}_demo${(idCounter++).toString(36)}`,
+      type,
+      timerMode,
+      startTime: start.toISOString(),
+      endTime: new Date(start.getTime() + durationSec * 1000).toISOString(),
+      duration: durationSec,
+      completed,
+      interrupted: !completed,
+      tags: type === 'work' ? tagIds : [],
+    });
+  };
+
+  for (let daysAgo = DAYS - 1; daysAgo >= 0; daysAgo--) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+    const weekend = day.getDay() === 0 || day.getDay() === 6;
+
+    let target; // completed work sessions wanted on this day
+    if (daysAgo === STREAK_DAYS) target = 0; // the gap that starts the streak
+    else if (daysAgo === BEST_DAY_AGO) target = BEST_DAY_SESSIONS;
+    else if (daysAgo === 0) target = 3;
+    else if (daysAgo < STREAK_DAYS) target = weekend ? randInt(1, 3) : randInt(2, 7);
+    else if (rand() < (weekend ? 0.3 : 0.8)) target = weekend ? randInt(1, 3) : randInt(2, 7);
+    else target = 0;
+    if (target === 0) continue;
+
+    const mode = weighted(modes);
+    const dayTags = [weighted(tagChoices).id];
+
+    // Today: schedule backwards so everything ends before the current time.
+    let cursor;
+    if (daysAgo === 0) {
+      const perCycle = (mode.work + mode.short) * MINUTE;
+      cursor = new Date(now.getTime() - target * perCycle - 5 * MINUTE);
+      if (cursor < day) {
+        target = Math.max(1, Math.floor((now - day - 5 * MINUTE) / perCycle));
+        cursor = new Date(day.getTime() + 2 * MINUTE);
       }
+    } else {
+      cursor = new Date(day.getTime() + randInt(8 * 60 + 15, 10 * 60) * MINUTE);
     }
 
-    newSessions.push({
-      id: `session_${startTime}_${Math.random().toString(36).substr(2, 9)}`,
-      type: sessionType,
-      startTime: startTime,
-      endTime: endTime,
-      duration: duration,
-      completed: true,
-      tags: sessionTags
-    });
+    let completedToday = 0;
+    while (completedToday < target) {
+      // Most sessions share the day's main tag; some get a second one.
+      const sessionTags = rand() < 0.75 ? [...dayTags] : [weighted(tagChoices).id];
+      if (rand() < 0.15) {
+        const extra = weighted(tagChoices).id;
+        if (!sessionTags.includes(extra)) sessionTags.push(extra);
+      }
+
+      // ~8% interrupted (never today, to keep the popup count clean).
+      if (daysAgo > 0 && daysAgo !== BEST_DAY_AGO && rand() < 0.08) {
+        const cut = randInt(3, mode.work - 5);
+        addSession('work', mode.id, cursor, cut * 60, false, sessionTags);
+        cursor = new Date(cursor.getTime() + (cut + randInt(5, 20)) * MINUTE);
+        continue;
+      }
+
+      addSession('work', mode.id, cursor, mode.work * 60, true, sessionTags);
+      completedToday++;
+      cursor = new Date(cursor.getTime() + mode.work * MINUTE);
+
+      if (completedToday < target) {
+        const isLong = completedToday % 4 === 0;
+        const breakMin = isLong ? mode.long : mode.short;
+        addSession(isLong ? 'longBreak' : 'shortBreak', mode.id, cursor, breakMin * 60, true, []);
+        cursor = new Date(cursor.getTime() + (breakMin + randInt(0, 3)) * MINUTE);
+        if (completedToday === 4) cursor = new Date(cursor.getTime() + randInt(40, 70) * MINUTE); // lunch
+      }
+    }
   }
 
-  // Combiner avec les sessions existantes et trier
-  const allSessions = [...existingSessions, ...newSessions].sort((a, b) => a.startTime - b.startTime);
+  // 4. Back up what was there (only once, so a second run keeps the original).
+  const before = await chrome.storage.local.get(['sessions', 'userTags', 'timerState', 'installedAt', 'demoBackup']);
+  if (!before.demoBackup) {
+    const { demoBackup, ...original } = before;
+    await chrome.storage.local.set({ demoBackup: { savedAt: now.toISOString(), ...original } });
+  }
 
-  // 6. SAUVEGARDER LES SESSIONS
-  await chrome.storage.local.set({ sessions: allSessions });
-  console.log(`✅ Sessions sauvegardées: ${allSessions.length} total (${newSessions.length} nouvelles)`);
-
-  // 7. STATISTIQUES
-  const workSessions = allSessions.filter(s => s.type === 'work');
-  const sessionsWithTags = workSessions.filter(s => s.tags && s.tags.length > 0);
-  
-  console.log('\n📊 STATISTIQUES:');
-  console.log(`  Total sessions: ${allSessions.length}`);
-  console.log(`  Sessions de travail: ${workSessions.length}`);
-  console.log(`  Sessions avec tags: ${sessionsWithTags.length}`);
-  
-  const tagStats = {};
-  createdTags.forEach(tag => {
-    const count = workSessions.filter(s => s.tags && s.tags.includes(tag.id)).length;
-    tagStats[tag.name] = count;
+  // 5. Write everything.
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const completedTodayCount = sessions.filter(
+    (s) => s.type === 'work' && s.completed && new Date(s.startTime) >= todayStart,
+  ).length;
+  await chrome.storage.local.set({
+    sessions,
+    userTags: { tags },
+    timerState: {
+      isRunning: false,
+      isPaused: false,
+      endTime: null,
+      sessionType: 'work',
+      completedPomodoros: completedTodayCount,
+      selectedTags: ['tag_demo_deep'],
+    },
+    installedAt: yearAgo.getTime(),
   });
-  
-  console.log('\n🏷️ SESSIONS PAR TAG:');
-  Object.entries(tagStats).forEach(([name, count]) => {
-    console.log(`  ${name}: ${count} sessions`);
+
+  // 6. Summary, computed the same way as the Statistics page.
+  const workDone = sessions.filter((s) => s.type === 'work' && s.completed);
+  const perDay = new Map();
+  for (const s of workDone) {
+    const key = new Date(s.startTime).toDateString();
+    perDay.set(key, (perDay.get(key) || 0) + 1);
+  }
+  let streak = 0;
+  const cursorDay = new Date(todayStart);
+  if (!perDay.has(cursorDay.toDateString())) cursorDay.setDate(cursorDay.getDate() - 1);
+  while (perDay.has(cursorDay.toDateString())) {
+    streak++;
+    cursorDay.setDate(cursorDay.getDate() - 1);
+  }
+  const perTag = Object.fromEntries(
+    tags.map((t) => [t.name, workDone.filter((s) => s.tags.includes(t.id)).length]),
+  );
+  console.log('🍅 Demo data written:', {
+    sessions: sessions.length,
+    completedWork: workDone.length,
+    activeDays: perDay.size,
+    streak,
+    bestDay: Math.max(...perDay.values()),
+    completedToday: completedTodayCount,
+    perTag,
   });
-
-  console.log('\n🎉 TERMINÉ!');
-  console.log('💡 Ferme COMPLÈTEMENT la page Settings/Stats et ré-ouvre là');
-  console.log('💡 Ou recharge l\'extension : chrome://extensions/ > icône refresh');
-
-  return { tags: createdTags, sessions: allSessions, stats: tagStats };
+  console.log('Close and reopen the popup and the Statistics page to see it.');
 })();
+
+// RESTORE the data that was there before (paste into the same Console):
+//
+// (async () => {
+//   const { demoBackup } = await chrome.storage.local.get('demoBackup');
+//   if (!demoBackup) return console.log('No backup found.');
+//   const { savedAt, ...original } = demoBackup;
+//   await chrome.storage.local.remove(['sessions', 'userTags', 'timerState', 'installedAt', 'demoBackup']);
+//   await chrome.storage.local.set(original);
+//   console.log('Restored the data saved on', savedAt);
+// })();

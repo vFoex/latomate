@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>FAQ – LaTomate, the offline Pomodoro timer for Chrome</title>
+<meta name="description" content="Answers about LaTomate: offline use, the data it keeps, permissions, streaks, timer rhythms and browser support.">
+<link rel="canonical" href="https://vfoex.github.io/latomate/faq/">
+<link rel="icon" href="../assets/icon-32.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LaTomate">
+<meta property="og:title" content="FAQ – LaTomate, the offline Pomodoro timer for Chrome">
+<meta property="og:description" content="Answers about LaTomate: offline use, the data it keeps, permissions, streaks, timer rhythms and browser support.">
+<meta property="og:url" content="https://vfoex.github.io/latomate/faq/">
+<meta property="og:image" content="https://vfoex.github.io/latomate/assets/stats.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="../"><img src="../assets/icon-32.png" width="32" height="32" alt=""> LaTomate</a>
+<nav aria-label="Main"><a href="../faq/" aria-current="page">FAQ</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a><a href="../fr/" hreflang="fr" lang="fr">Français</a></nav>
+</div></header>
+<main id="main" class="wrap page">
+<h1>Frequently asked questions</h1>
+<h2>Is LaTomate free?</h2>
+<p>Yes. LaTomate is free and has no ads.</p>
+<h2>Does it really work offline?</h2>
+<p>Yes. LaTomate makes no network requests: every icon and every line of code ships inside the extension, and there is no account. The only web pages it can open are ones you click yourself: the store's review page, the <a href="https://forms.gle/zdiiA6m4pvs5zuxG9">feedback form</a> and <a href="https://github.com/vFoex/latomate">GitHub</a>.</p>
+<h2>What data does it keep, and where?</h2>
+<p>Your timer state, settings, tags and session history, in your browser's local extension storage on your device. Nothing is sent anywhere. Session history older than 400 days is removed automatically, so the heatmap always keeps a full year. Details are in the <a href="../privacy/">privacy policy</a>.</p>
+<h2>Why does it need these permissions?</h2>
+<p>Storage saves your timer, settings and history on your device. Notifications tell you when a session or a break ends; you can turn them off in Settings. LaTomate asks for nothing else and can't read the websites you visit.</p>
+<h2>Does the timer keep running when I close the popup?</h2>
+<p>Yes. The timer runs in the background, the toolbar badge shows the minutes left, and a notification tells you when the session ends.</p>
+<h2>Which rhythms are available?</h2>
+<p>Pomodoro Classic (25 minutes of work, 5 of break), Intensive (45/15), Developer (52/17), and Custom, where you set your own durations. A longer break comes after every fourth work session; in Custom you choose when.</p>
+<h2>How is the streak counted?</h2>
+<p>A day counts when you finish at least one work session; breaks don't count. Today joins the streak as soon as you finish a session. Until then, the streak shows the days up to yesterday, with a reminder to keep it going.</p>
+<h2>How do I delete my data?</h2>
+<p>You can delete single sessions from the Statistics page. To remove everything, uninstall the extension or clear its data from your browser's settings.</p>
+<h2>Does it work in Edge or Firefox?</h2>
+<p>Microsoft Edge can install LaTomate straight from the Chrome Web Store once you allow extensions from other stores. A Firefox version is in preparation.</p>
+<h2>I found a bug, or I have an idea.</h2>
+<p>Please open an issue on <a href="https://github.com/vFoex/latomate/issues">GitHub</a> or use the <a href="https://forms.gle/zdiiA6m4pvs5zuxG9">feedback form</a>. You can also reach both from Settings → Feedback in the extension.</p>
+<h2>Is it open source?</h2>
+<p>Yes, under the MIT licence. The code is on <a href="https://github.com/vFoex/latomate">GitHub</a>.</p>
+</main>
+<footer class="site-footer"><div class="wrap">
+<nav aria-label="Footer"><a href="../faq/">FAQ</a><a href="../changelog/">Changelog</a><a href="../privacy/">Privacy</a><a href="https://github.com/vFoex/latomate">GitHub</a><a href="../fr/" hreflang="fr" lang="fr">Français</a></nav>
+<p>LaTomate is an independent, open-source project (MIT).</p><p>Pomodoro® and Pomodoro Technique® are registered trademarks of Francesco Cirillo. LaTomate is not affiliated with him.</p>
+</div></footer>
+</body>
+</html>
