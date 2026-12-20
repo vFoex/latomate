@@ -1,94 +1,89 @@
-# LaTomate - Build Instructions for Firefox
+# LaTomate: build instructions
 
-This document explains how to build the Firefox version of LaTomate from source.
+How to build the Firefox and Chrome packages from this source code. The commands
+run from the folder that contains `package.json` (the root of this repository,
+or of the source package uploaded to addons.mozilla.org).
 
-## Prerequisites
+## Environment
 
-- Node.js 18+ and npm
-- Git (optional, to clone the repository)
+The published packages were built with:
 
-## Installation
+- Node.js 22.14.0
+- npm 11.10.1
+- macOS (Apple silicon). Any OS that runs Node.js 22 should produce the same output.
 
-1. Navigate to the extension directory:
+No other tools are needed: TypeScript, Vite and the other build tools are
+installed by `npm ci` from `package-lock.json`, at the exact versions in the lockfile.
+
+## Build the Firefox package
+
 ```bash
-cd pomodoro_extension_app
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-## Build for Firefox
-
-Run the Firefox build command:
-```bash
+npm ci
 npm run build:firefox
 ```
 
-This will:
-1. Compile TypeScript files
-2. Bundle the application using Vite in Firefox mode
-3. Generate the extension in the `dist-firefox/` directory
+The extension is written to `dist-firefox/`. That folder, zipped, is the package
+uploaded to addons.mozilla.org, minus `dist-firefox/.vite/`: Vite's build manifest,
+which the extension never loads. One hash in it depends on the folder the build
+runs in, so it is left out of the package. Every other file is the same, byte for
+byte, wherever the build runs.
 
-## Output
+`npm run build:firefox` runs `tsc` (type check only) and then `vite build --mode firefox`.
+Vite bundles and minifies the TypeScript and React source in `src/`. The code is
+not obfuscated, and the bundle loads no remote code.
 
-The built extension will be available in:
-```
-pomodoro_extension_app/dist-firefox/
-```
+## Build the Chrome package
 
-## Load in Firefox
-
-### Option 1: Temporary Add-on
-1. Open Firefox
-2. Navigate to `about:debugging#/runtime/this-firefox`
-3. Click "Load Temporary Add-on"
-4. Select `dist-firefox/manifest.json`
-
-### Option 2: Using web-ext
 ```bash
-npm install -g web-ext
-cd dist-firefox
-web-ext run
+npm ci
+npm run build:chrome
 ```
 
-## Differences from Chrome Build
+The extension is written to `dist/`.
 
-Both builds request the same permissions (`storage`, `notifications`, `alarms`) and make no network calls. Production builds also set a strict content security policy (`content_security_policy.extension_pages` in `vite.config.ts`); `npm run dev` leaves it out because the dev server needs a websocket. The Firefox build (`npm run build:firefox`) differs from Chrome (`npm run build:chrome`) only in:
-- **Background**: `background.scripts` (with `"type": "module"`) instead of `background.service_worker`, which Firefox does not support. Requires Firefox 112+.
-- **`browser_specific_settings`**: kept for Firefox (gecko ID, `strict_min_version`), stripped from the Chrome build.
-- **Output directory**: `dist-firefox/` instead of `dist/`
+## Differences between the two builds
 
-## Verify Build
+Both builds have the same code and permissions (`storage`, `notifications`,
+`alarms`), no host permissions, and make no network requests. Production builds set
+a strict content security policy (`content_security_policy.extension_pages`, added in
+`vite.config.ts`); `npm run dev` leaves it out because the dev server needs a websocket.
 
-Check that the manifest was generated correctly:
+The Firefox build differs only in its manifest:
+
+- **Background**: `background.scripts` (with `"type": "module"`) instead of
+  `background.service_worker`.
+- **`browser_specific_settings.gecko`**: the add-on ID, `strict_min_version` 140.0
+  and `data_collection_permissions` (`required: ["none"]`: LaTomate collects and
+  transmits no data). Chrome doesn't know this key, so it is removed from the Chrome build.
+- **Output folder**: `dist-firefox/` instead of `dist/`.
+
+## Check the build
+
 ```bash
 cat dist-firefox/manifest.json
 ```
 
-You should see:
-- `"manifest_version": 3`
-- `"browser_specific_settings"` with `"gecko"` ID
-- `"background"` with `"scripts"` and `"type": "module"`
-- Permissions: `["storage", "notifications", "alarms"]`
-- `"content_security_policy"` with `"extension_pages"` starting `default-src 'none'`
-- No `oauth2`, `identity` or `host_permissions` fields
+You should see `"manifest_version": 3`, the `gecko` block described above, a
+`background` with `scripts`, the three permissions, and a `content_security_policy`
+whose `extension_pages` starts with `default-src 'none'`. There is no
+`host_permissions`, `oauth2` or `identity` field.
 
-## Clean Build
+## Tests
 
-To remove build artifacts:
 ```bash
-rm -rf dist-firefox/
+npm test          # unit tests (Vitest)
+npm run test:tz   # the same tests in three time zones
 ```
 
-Then rebuild:
-```bash
-npm run build:firefox
-```
+## Load it in Firefox (140 or later)
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and select `dist-firefox/manifest.json`.
+
+A quick check: in Settings, choose the Custom rhythm with 1-minute sessions, start a
+session, close the popup and wait. A notification appears when the minute is up, and
+the session is listed on the Statistics page.
 
 ## Support
 
-For issues or questions:
-- GitHub: https://github.com/YOUR_USERNAME/latomate
-- Email: your.email@example.com
+Questions and bug reports: https://github.com/vFoex/latomate/issues

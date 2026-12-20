@@ -95,7 +95,7 @@ npm run test:tz        # the same tests in three time zones
 
 **Load it in Chrome:** open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked** and select `dist/`.
 
-**Load it in Firefox (112 or later):** run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `dist-firefox/manifest.json`. Or run `cd dist-firefox && web-ext run`.
+**Load it in Firefox (140 or later):** run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `dist-firefox/manifest.json`. Or run `cd dist-firefox && web-ext run`.
 
 See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for details.
 

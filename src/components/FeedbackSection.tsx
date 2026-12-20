@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Language, getTranslation } from '../utils/i18n';
 import Icon from './Icon';
+import { reviewUrl } from '../utils/reviewPrompt';
 
 interface FeedbackSectionProps {
   language: Language;
 }
 
-const CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl/reviews';
 const FEEDBACK_FORM_URL = 'https://forms.gle/zdiiA6m4pvs5zuxG9';
 const GITHUB_ISSUES_URL = 'https://github.com/vFoex/latomate/issues';
 
@@ -14,7 +14,7 @@ export default function FeedbackSection({ language }: FeedbackSectionProps) {
   const [expanded, setExpanded] = useState(false);
 
   const handleRateClick = () => {
-    chrome.tabs.create({ url: CHROME_STORE_URL });
+    chrome.tabs.create({ url: reviewUrl() });
   };
 
   const handleFeedbackClick = () => {

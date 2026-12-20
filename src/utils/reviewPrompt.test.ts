@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { readReviewState, recordAsk, reviewReason, shareUrl, type ReviewInput } from './reviewPrompt';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  FIREFOX_STORE_URL,
+  STORE_URL,
+  readReviewState,
+  recordAsk,
+  reviewReason,
+  reviewUrl,
+  shareUrl,
+  type ReviewInput,
+} from './reviewPrompt';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date(2026, 11, 20, 12).getTime();
@@ -62,5 +71,24 @@ describe('shareUrl', () => {
   it('shares the website, in the sharer\'s language', () => {
     expect(shareUrl('en')).toBe('https://vfoex.github.io/latomate/');
     expect(shareUrl('fr')).toBe('https://vfoex.github.io/latomate/fr/');
+  });
+});
+
+describe('reviewUrl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const runningIn = (base: string) =>
+    vi.stubGlobal('chrome', { runtime: { getURL: (path: string) => base + path } });
+
+  it('sends Chrome and Edge users to the Chrome Web Store reviews', () => {
+    runningIn('chrome-extension://cjfogkmednfbmgdgnpikdajnkmbpdegl/');
+    expect(reviewUrl()).toBe(`${STORE_URL}/reviews`);
+  });
+
+  it('sends Firefox users to addons.mozilla.org', () => {
+    runningIn('moz-extension://0b6c7d2e-1111-2222-3333-444455556666/');
+    expect(reviewUrl()).toBe(FIREFOX_STORE_URL);
   });
 });

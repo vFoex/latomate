@@ -10,7 +10,15 @@ import { computeStreak } from './streak';
 import { sessionDayKey } from './dates';
 
 export const STORE_URL = 'https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl';
-export const REVIEW_URL = `${STORE_URL}/reviews`;
+/** Listing address on addons.mozilla.org: set the add-on URL to "latomate" when submitting. */
+export const FIREFOX_STORE_URL = 'https://addons.mozilla.org/firefox/addon/latomate/';
+
+export const isFirefox = () => chrome.runtime.getURL('').startsWith('moz-extension:');
+
+/** Where to leave a review: the store this copy was installed from (Edge installs from Chrome's). */
+export function reviewUrl(): string {
+  return isFirefox() ? FIREFOX_STORE_URL : `${STORE_URL}/reviews`;
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const MAX_ASKS = 2;
@@ -69,17 +77,12 @@ export function recordAsk(state: ReviewPromptState, now: number, reason: ReviewR
   };
 }
 
-const isFirefox = () => chrome.runtime.getURL('').startsWith('moz-extension:');
-
 /**
  * Decides whether to ask now. When it does, the ask is counted right away (so
  * closing the popup without answering still counts) and the number of
  * completed work sessions is returned for the message.
  */
 export async function checkReviewPrompt(now: number = Date.now()): Promise<number | null> {
-  // No Firefox listing to review yet.
-  if (isFirefox()) return null;
-
   const data = await chrome.storage.local.get(['reviewPrompt', 'installedAt', 'sessions']);
   const state = readReviewState(data.reviewPrompt);
   const sessions: SessionRecord[] = Array.isArray(data.sessions) ? data.sessions : [];
@@ -104,7 +107,7 @@ export type ReviewAnswer = 'review' | 'later' | 'never';
 export async function answerReviewPrompt(answer: ReviewAnswer): Promise<void> {
   if (answer === 'review') {
     // Opening a tab needs no "tabs" permission.
-    await chrome.tabs.create({ url: REVIEW_URL });
+    await chrome.tabs.create({ url: reviewUrl() });
   }
   if (answer === 'later') return;
   const { reviewPrompt } = await chrome.storage.local.get('reviewPrompt');

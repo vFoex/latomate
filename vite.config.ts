@@ -28,6 +28,8 @@ export default defineConfig(({ mode, command }) => {
   // the Firefox-only settings differ:
   // - Firefox MV3 does not support `background.service_worker`; it needs
   //   `background.scripts` (crxjs adds `"type": "module"`, which needs Firefox 112+).
+  //   The manifest asks for Firefox 140+, the first version that reads
+  //   `data_collection_permissions` (required by addons.mozilla.org for new add-ons).
   // - Chrome does not know `browser_specific_settings` and warns about it.
   const { browser_specific_settings, background, ...shared } = manifest;
 
