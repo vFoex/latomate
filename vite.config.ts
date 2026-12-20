@@ -3,8 +3,26 @@ import react from '@vitejs/plugin-react';
 import { crx, type ManifestV3Export } from '@crxjs/vite-plugin';
 import manifest from './manifest.json';
 
-export default defineConfig(({ mode }) => {
+// Extension pages load nothing from the network: no fonts, no scripts, no requests.
+// `style-src 'unsafe-inline'` is for React's `style={}` attributes; it does not
+// allow inline scripts. Only in builds: the dev server needs a websocket and inline
+// scripts for hot reload.
+const PRODUCTION_CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+export default defineConfig(({ mode, command }) => {
   const isFirefoxBuild = mode === 'firefox';
+  const csp = command === 'build' ? { content_security_policy: { extension_pages: PRODUCTION_CSP } } : {};
 
   // The source manifest is shared by both browsers. Only the background entry and
   // the Firefox-only settings differ:
@@ -15,8 +33,8 @@ export default defineConfig(({ mode }) => {
 
   const browserManifest = (
     isFirefoxBuild
-      ? { ...shared, browser_specific_settings, background: { scripts: [background.service_worker] } }
-      : { ...shared, background }
+      ? { ...shared, ...csp, browser_specific_settings, background: { scripts: [background.service_worker] } }
+      : { ...shared, ...csp, background }
   ) as ManifestV3Export;
 
   return {

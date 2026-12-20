@@ -31,8 +31,10 @@ A small focus timer for Chrome that lives in your toolbar, grows a GitHub-style 
 This is the extension's complete permission list, straight from [`manifest.json`](manifest.json):
 
 ```json
-"permissions": ["storage", "notifications"]
+"permissions": ["storage", "notifications", "alarms"]
 ```
+
+`alarms` lets the extension end a session on time even when the browser puts its background script to sleep.
 
 - No account, no sign-in, no analytics.
 - No network requests: every icon, font and script ships inside the extension.
@@ -87,6 +89,8 @@ npm run dev            # development build
 npm run build:chrome   # production build in dist/
 npm run build:firefox  # production build in dist-firefox/
 npm run build:all      # both
+npm test               # unit tests (Vitest)
+npm run test:tz        # the same tests in three time zones
 ```
 
 **Load it in Chrome:** open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked** and select `dist/`.
@@ -105,7 +109,6 @@ See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for details.
 | `src/options/` | The Settings page |
 | `src/components/`, `src/utils/`, `src/types/` | Shared UI, storage helpers, i18n and types |
 | `docs/` | The website, served by GitHub Pages |
-| `scripts/generate-demo-data.js` | Fills a test browser profile with a year of sample sessions, for screenshots |
 
 ### Tech stack
 

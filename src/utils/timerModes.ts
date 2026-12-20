@@ -1,6 +1,8 @@
 // Timer mode types and utilities
 
-export type TimerMode = 'pomodoro' | 'intensive' | '52-17' | 'custom';
+import type { TimerMode } from '../types/timer';
+
+export type { TimerMode };
 
 export interface TimerDurations {
   work: number;        // in minutes

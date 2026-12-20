@@ -1,6 +1,6 @@
 {
   "name": "latomate",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "LaTomate 🍅 - Une extension Chrome Pomodoro élégante pour améliorer votre focus",
   "author": "Valentin Foex",
   "license": "MIT",
@@ -12,7 +12,9 @@
     "build:all": "npm run build:chrome && npm run build:firefox",
     "preview": "vite preview",
     "lint": "eslint . --ext .ts,.tsx",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:tz": "TZ=Europe/Paris vitest run && TZ=America/Los_Angeles vitest run && TZ=Pacific/Kiritimati vitest run"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -30,6 +32,7 @@
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "typescript": "^5.5.4",
-    "vite": "^5.4.2"
+    "vite": "^5.4.2",
+    "vitest": "^3.2.7"
   }
 }

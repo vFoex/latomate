@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import { SessionTag } from '../types/settings';
 import { getTranslation } from '../utils/i18n';
 import Icon from './Icon';
@@ -11,6 +11,11 @@ interface TagsSelectorProps {
   disabled?: boolean;
 }
 
+/**
+ * Tags for the next session, as toggle chips. They sit in the page flow rather than
+ * in a floating list, so the popup window never cuts them off; past about three rows
+ * they scroll inside the popup.
+ */
 export const TagsSelector: React.FC<TagsSelectorProps> = ({
   availableTags,
   selectedTags,
@@ -18,83 +23,35 @@ export const TagsSelector: React.FC<TagsSelectorProps> = ({
   language,
   disabled = false,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen]);
-
-  const handleToggle = (tagId: string) => {
-    onToggleTag(tagId);
-  };
-
   if (availableTags.length === 0) {
     return null;
   }
 
   return (
-    <div className="tags-section" ref={containerRef}>
-      <p className="tags-label">{getTranslation('tags.selectTags', language)}</p>
-      <div className="tags-selector-container">
-        <button
-          className={`tags-toggle-button ${isOpen ? 'open' : ''}`}
-          onClick={() => setIsOpen(!isOpen)}
-          disabled={disabled}
-          type="button"
-        >
-          <div className="tags-toggle-content">
-            <span>
-              {selectedTags.length === 0
-                ? getTranslation('tags.selectTags', language)
-                : `${selectedTags.length} ${selectedTags.length === 1 ? 'tag' : 'tags'}`}
-            </span>
-            {selectedTags.length > 0 && (
-              <span className="tags-count">{selectedTags.length}</span>
-            )}
-          </div>
-          <Icon name="expand_more" className="tags-toggle-icon" />
-        </button>
-
-        {isOpen && (
-          <div className="tags-dropdown">
-            {availableTags.length === 0 ? (
-              <div className="tags-empty-message">
-                {getTranslation('tags.noTags', language)}
-              </div>
-            ) : (
-              <div className="tags-dropdown-list">
-                {availableTags.map((tag) => (
-                  <label key={tag.id} className="tag-item-toggle">
-                    <input
-                      type="checkbox"
-                      checked={selectedTags.includes(tag.id)}
-                      onChange={() => handleToggle(tag.id)}
-                      disabled={disabled}
-                    />
-                    <div className="tag-toggle-name">
-                      <span
-                        className="tag-color-dot"
-                        style={{ backgroundColor: tag.color }}
-                      />
-                      <span>{tag.name}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+    <div className="tags-section">
+      <p className="tags-label" id="tags-label">
+        {getTranslation('tags.selectTags', language)}
+      </p>
+      <div className="tag-chips" role="group" aria-labelledby="tags-label">
+        {availableTags.map((tag) => {
+          const selected = selectedTags.includes(tag.id);
+          return (
+            <button
+              key={tag.id}
+              type="button"
+              className="tag-chip"
+              aria-pressed={selected}
+              disabled={disabled}
+              title={tag.name}
+              onClick={() => onToggleTag(tag.id)}
+              style={{ '--tag-color': tag.color } as React.CSSProperties}
+            >
+              <span className="tag-chip-dot" aria-hidden="true" />
+              <span className="tag-chip-name">{tag.name}</span>
+              {selected && <Icon name="check" className="tag-chip-check" />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

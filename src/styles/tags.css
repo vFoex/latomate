@@ -221,221 +221,82 @@
   font-style: italic;
 }
 
-/* Tags Popup Selector */
+/* Tags Popup Selector: toggle chips in the page flow */
 .tags-section {
-  margin-top: 16px;
-  padding: 0;
+  width: 100%;
+  margin-top: -4px; /* a little closer to the buttons than the other blocks */
 }
 
 .tags-label {
   font-size: 11px;
   font-weight: 700;
+  line-height: 14px;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  margin: 0 0 10px 0;
   letter-spacing: 1px;
-  display: block;
-}
-
-.tags-selector-container {
-  position: relative;
-  width: 100%;
-}
-
-.tags-toggle-button {
-  width: 100%;
-  padding: 12px 14px;
-  background: var(--bg-card);
-  border: 2px solid var(--shadow-color-strong);
-  border-radius: 8px;
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 4px var(--shadow-color);
-}
-
-.tags-toggle-button:hover:not(:disabled) {
-  border-color: #e74c3c;
-  box-shadow: 0 4px 8px var(--shadow-color-medium);
-  background: var(--bg-card);
-}
-
-.tags-toggle-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.tags-toggle-button.open {
-  border-color: #e74c3c;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
-}
-
-.tags-toggle-content {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.tags-toggle-button span:first-child {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: left;
-}
-
-.tags-toggle-icon {
-  font-size: 20px;
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  color: #e74c3c;
-}
-
-.tags-toggle-button.open .tags-toggle-icon {
-  transform: rotate(180deg);
-}
-
-.tags-count {
-  font-size: 12px;
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-  color: white;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-weight: 700;
-  min-width: 26px;
-  text-align: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(231, 76, 60, 0.3);
-}
-
-.tags-dropdown {
-  position: absolute;
-  top: calc(100% - 2px);
-  left: -2px;
-  right: -2px;
-  background: var(--bg-card);
-  border: 2px solid #e74c3c;
-  border-top: none;
-  border-radius: 0 0 8px 8px;
-  max-height: 220px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  z-index: 1000;
-  box-shadow: 0 6px 16px rgba(231, 76, 60, 0.25);
-  backdrop-filter: blur(4px);
-}
-
-/* Scrollbar styling */
-.tags-dropdown::-webkit-scrollbar {
-  width: 6px;
-}
-
-.tags-dropdown::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.tags-dropdown::-webkit-scrollbar-thumb {
-  background: var(--shadow-color-medium);
-  border-radius: 3px;
-}
-
-.tags-dropdown::-webkit-scrollbar-thumb:hover {
-  background: var(--shadow-color-strong);
-}
-
-.tags-dropdown-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.tag-item-toggle {
-  padding: 12px 14px;
-  border: none;
-  border-bottom: 1px solid var(--shadow-color);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.15s ease;
-}
-
-.tag-item-toggle:last-child {
-  border-bottom: none;
-}
-
-.tag-item-toggle:hover:not(:disabled) {
-  background: var(--shadow-color);
-}
-
-.tag-item-toggle:active:not(:disabled) {
-  background: var(--shadow-color-medium);
-}
-
-.tag-item-toggle input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-  accent-color: #e74c3c;
-  flex-shrink: 0;
-  border-radius: 3px;
-  transition: all 0.15s ease;
-}
-
-.tag-item-toggle input[type="checkbox"]:hover:not(:disabled) {
-  transform: scale(1.1);
-}
-
-.tag-item-toggle:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.tag-item-toggle:disabled input[type="checkbox"] {
-  cursor: not-allowed;
-}
-
-.tag-toggle-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.tag-toggle-name span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tag-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.tags-empty-message {
-  padding: 16px 14px;
-  text-align: center;
   color: var(--text-secondary);
+  margin: 0 0 6px;
+}
+
+/* Two rows and the top of a third: more tags scroll inside this box, which keeps
+   the popup under the 600 px height that Chrome and Firefox allow. */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 66px;
+  overflow-y: auto;
+  padding: 2px; /* room for the focus outline */
+}
+
+.tag-chip {
+  --tag-color: #95a5a6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid rgba(127, 140, 141, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
   font-size: 12px;
-  font-style: italic;
-  background: var(--shadow-color);
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tag-chip:hover:not(:disabled) {
+  border-color: var(--tag-color);
+}
+
+.tag-chip[aria-pressed='true'] {
+  border-color: var(--tag-color);
+  background: rgba(127, 140, 141, 0.2);
+  background: color-mix(in srgb, var(--tag-color) 24%, transparent);
+}
+
+.tag-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tag-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tag-color);
+  flex-shrink: 0;
+}
+
+.tag-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-chip-check {
+  font-size: 14px;
+  flex-shrink: 0;
 }

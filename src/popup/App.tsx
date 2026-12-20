@@ -1,480 +1,317 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getTranslation, getStoredLanguage, type Language } from '../utils/i18n';
 import { getStoredTheme, applyTheme, watchSystemTheme } from '../utils/theme';
 import { getActiveTimerDurations, type TimerDurations } from '../utils/timerModes';
 import { getUserTags } from '../utils/tags';
+import { normalizeTimerState, phaseDurationMs } from '../background/timerEngine';
+import { sendCommand, type Command, type CommandResponse } from '../shared/messages';
+import { answerReviewPrompt, checkReviewPrompt, shareUrl, type ReviewAnswer } from '../utils/reviewPrompt';
 import type { SessionTag } from '../types/settings';
+import type { SessionType, TimerStateV2 } from '../types';
 import { TagsSelector } from '../components/TagsSelector';
+import Countdown, { formatClock } from './Countdown';
 import '../styles/icons.css';
 import '../popup/styles.css';
 import '../styles/tags.css';
 import Icon from '../components/Icon';
 
-type TimerState = 'idle' | 'running' | 'paused';
-type SessionType = 'work' | 'shortBreak' | 'longBreak';
+const SESSION_COLORS: Record<SessionType, string> = {
+  work: '#e74c3c', // Tomato red
+  shortBreak: '#3498db', // Blue
+  longBreak: '#2ecc71', // Green
+};
 
-interface StoredTimerState {
-  isRunning: boolean;
-  isPaused: boolean;
-  endTime: number | null;
-  sessionType: SessionType;
-  completedPomodoros: number;
-  selectedTags?: string[]; // Tag IDs for current session
-}
-
+/** The popup is a view: the service worker owns the timer, the popup sends it commands. */
 function App() {
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [timerState, setTimerState] = useState<TimerState>('idle');
-  const [sessionType, setSessionType] = useState<SessionType>('work');
-  const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const [timer, setTimer] = useState<TimerStateV2 | null>(null);
+  const [durations, setDurations] = useState<TimerDurations | null>(null);
   const [language, setLanguage] = useState<Language>('en');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [resetClicked, setResetClicked] = useState(false);
   const [availableTags, setAvailableTags] = useState<SessionTag[]>([]);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [error, setError] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [reviewCount, setReviewCount] = useState<number | null>(null);
+  const reviewChecked = useRef(false);
+
+  const t = (key: string) => getTranslation(key, language);
+
+  // Keep only the newest state: replies and storage events can arrive in any order.
+  const showState = useCallback((next: TimerStateV2) => {
+    setTimer((prev) => (prev && prev.rev > next.rev ? prev : next));
+  }, []);
+
+  const applyResponse = useCallback(
+    (response: CommandResponse) => {
+      if (response.ok) {
+        setError(false);
+        if (response.state) showState(response.state);
+      } else {
+        console.warn('LaTomate: command failed:', response.error);
+        setError(true);
+      }
+    },
+    [showState],
+  );
+
+  const run = useCallback((command: Command) => sendCommand(command).then(applyResponse), [applyResponse]);
 
   // Keep <html lang> in step with the UI language (screen readers, hyphenation)
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  // Load state from storage on mount
   useEffect(() => {
-    // Load language
     getStoredLanguage().then(setLanguage);
-    
-    // Load theme
-    getStoredTheme().then((theme) => {
-      applyTheme(theme);
-    });
-    
-    // Load available tags
-    getUserTags().then(tags => {
-      console.log('🏷️ [Popup] Loaded available tags:', { count: tags.length, tags: tags.map(t => t.name) });
-      setAvailableTags(tags);
-    });
-    
-    // Watch for system theme changes
-    const unwatch = watchSystemTheme(async () => {
-      const theme = await getStoredTheme();
-      applyTheme(theme);
-    });
-    
-    chrome.storage.local.get(['timerState'], (result) => {
-      if (result.timerState) {
-        const state = result.timerState as StoredTimerState;
-        setSessionType(state.sessionType);
-        setCompletedPomodoros(state.completedPomodoros);
-        setSelectedTags(state.selectedTags || []);
-        
-        if (state.isRunning && state.endTime) {
-          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
-          setTimeLeft(remaining);
-          setTimerState('running');
-        } else if (state.isPaused && state.endTime) {
-          const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
-          setTimeLeft(remaining);
-          setTimerState('paused');
-        } else {
-          getActiveTimerDurations().then((dur) => {
-            setTimeLeft(getSessionDuration(state.sessionType, dur));
-            setTimerState('idle');
-          });
-        }
-      } else {
-        // Initialize with current durations
-        getActiveTimerDurations().then((dur) => {
-          setTimeLeft(dur.work * 60);
-        });
-      }
-    });
+    getStoredTheme().then(applyTheme);
+    getUserTags().then(setAvailableTags);
+    getActiveTimerDurations().then(setDurations);
+    const unwatch = watchSystemTheme(async () => applyTheme(await getStoredTheme()));
 
-    // Listen for storage changes to sync state across popup opens/closes
-    const handleStorageChange = (changes: { [key: string]: chrome.storage.StorageChange }) => {
+    // Show the stored timer at once, then ask the worker, which also completes a
+    // session that ended while nothing was running.
+    chrome.storage.local.get('timerState').then(({ timerState }) => {
+      const stored = normalizeTimerState(timerState);
+      if (stored) showState(stored);
+    });
+    run({ type: 'timer/getState' });
+
+    const handleStorageChange = (changes: { [key: string]: chrome.storage.StorageChange }, area: string) => {
+      if (area !== 'local') return;
       if (changes.timerState) {
-        const newState = changes.timerState.newValue as StoredTimerState;
-        setSessionType(newState.sessionType);
-        setSelectedTags(newState.selectedTags || []);
-        setCompletedPomodoros(newState.completedPomodoros);
-        
-        if (newState.isRunning && newState.endTime) {
-          const remaining = Math.max(0, Math.ceil((newState.endTime - Date.now()) / 1000));
-          setTimeLeft(remaining);
-          setTimerState('running');
-        } else if (newState.isPaused && newState.endTime) {
-          const remaining = Math.max(0, Math.ceil((newState.endTime - Date.now()) / 1000));
-          setTimeLeft(remaining);
-          setTimerState('paused');
-        } else {
-          getActiveTimerDurations().then((dur) => {
-            setTimeLeft(getSessionDuration(newState.sessionType, dur));
-            setTimerState('idle');
-          });
-        }
+        const next = normalizeTimerState(changes.timerState.newValue);
+        if (next) showState(next);
       }
-      
-      // Reload durations when timer mode changes
-      if (changes.timerMode || changes.customDurations) {
-        // Timer will reload on next action
-      }
-      
-      // Reload theme when it changes
-      if (changes.theme) {
-        applyTheme(changes.theme.newValue);
-      }
-      
-      // Reload language when it changes
-      if (changes.language) {
-        setLanguage(changes.language.newValue);
-      }
+      if (changes.timerMode || changes.customDurations) getActiveTimerDurations().then(setDurations);
+      if (changes.userTags) getUserTags().then(setAvailableTags);
+      if (changes.theme) applyTheme(changes.theme.newValue);
+      if (changes.language) setLanguage(changes.language.newValue);
     };
-
     chrome.storage.onChanged.addListener(handleStorageChange);
 
     return () => {
       chrome.storage.onChanged.removeListener(handleStorageChange);
       unwatch();
     };
-  }, []);
+  }, [run, showState]);
 
-  // Update timeLeft every second when running
+  // Review prompt: only in the idle popup right after a completed work session
+  // (the next phase is then a break), checked once per popup opening.
   useEffect(() => {
-    let interval: number | undefined;
-
-    if (timerState === 'running') {
-      interval = window.setInterval(() => {
-        chrome.storage.local.get(['timerState'], (result) => {
-          if (result.timerState && result.timerState.endTime) {
-            const remaining = Math.max(0, Math.ceil((result.timerState.endTime - Date.now()) / 1000));
-            setTimeLeft(remaining);
-            
-            if (remaining === 0) {
-              handleSessionComplete();
-            }
-          }
-        });
-      }, 1000);
+    if (!timer || reviewChecked.current) return;
+    reviewChecked.current = true;
+    if (timer.status === 'idle' && timer.phase !== 'work') {
+      checkReviewPrompt().then(setReviewCount).catch(() => undefined);
     }
+  }, [timer]);
 
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [timerState]);
+  const status = timer?.status ?? 'idle';
+  const phase = timer?.phase ?? 'work';
+  const completedPomodoros = timer?.completedPomodoros ?? 0;
+  const selectedTags = timer?.tags ?? [];
+  const sessionColor = SESSION_COLORS[phase];
 
-  const getSessionDuration = (type: SessionType, dur: TimerDurations): number => {
-    switch (type) {
-      case 'work': return dur.work * 60;
-      case 'shortBreak': return dur.shortBreak * 60;
-      case 'longBreak': return dur.longBreak * 60;
-    }
-  };
+  const handleStart = () => run({ type: 'timer/start', tags: selectedTags });
+  const handlePause = () => run({ type: 'timer/pause' });
+  const handleResume = () => run({ type: 'timer/resume' });
 
-  const handleSessionComplete = () => {
-    // Session completion is now handled by the background worker
-    chrome.storage.local.get(['timerState'], (result) => {
-      if (result.timerState) {
-        const state = result.timerState as StoredTimerState;
-        setSessionType(state.sessionType);
-        setCompletedPomodoros(state.completedPomodoros);
-        getActiveTimerDurations().then((dur) => {
-          setTimeLeft(getSessionDuration(state.sessionType, dur));
-          setTimerState('idle');
-        });
-      }
-    });
-  };
-
-  const handleStart = () => {
-    const endTime = Date.now() + (timeLeft * 1000);
-    
-    console.log('🍅 [Popup] Starting session with tags:', { 
-      sessionType, 
-      selectedTags, 
-      tagCount: selectedTags.length,
-      duration: timeLeft 
-    });
-    
-    chrome.storage.local.set({
-      timerState: {
-        isRunning: true,
-        isPaused: false,
-        endTime: endTime,
-        sessionType: sessionType,
-        completedPomodoros: completedPomodoros,
-        selectedTags: selectedTags,
-      }
-    });
-    
-    // Notify background worker to start session recording
-    chrome.runtime.sendMessage({
-      action: 'startSession',
-      data: {
-        sessionType: sessionType,
-        endTime: endTime,
-        tags: selectedTags,
-      }
-    });
-    
-    setTimerState('running');
-  };
-
-  const handlePause = () => {
-    chrome.storage.local.get(['timerState'], (result) => {
-      if (result.timerState) {
-        chrome.storage.local.set({
-          timerState: {
-            ...result.timerState,
-            isRunning: false,
-            isPaused: true,
-          }
-        });
-      }
-    });
-    
-    setTimerState('paused');
-  };
-
-  const handleReset = () => {
-    // If timer is idle and reset was already clicked, do a full reinit
-    if (timerState === 'idle' && resetClicked) {
-      getActiveTimerDurations().then((dur) => {
-        const workDuration = dur.work * 60;
-        
-        // Reset everything: timer, sessions, and step
-        chrome.storage.local.set({
-          timerState: {
-            isRunning: false,
-            isPaused: false,
-            endTime: null,
-            sessionType: 'work',
-            completedPomodoros: 0, // Reset completed pomodoros
-            selectedTags, // Tags are a preference, not timer state: keep them
-          }
-        });
-        
-        setTimerState('idle');
-        setSessionType('work');
-        setTimeLeft(workDuration);
-        setCompletedPomodoros(0);
-        setResetClicked(false); // Reset the flag
-      });
-      return;
-    }
-    
-    // First reset: just reset the timer if it's running/paused
-    if (timerState === 'running' || timerState === 'paused') {
-      // Let the background worker mark the session as interrupted first, and
-      // only then write the idle state. Writing it right away let the worker's
-      // later write land last and bring the cancelled timer back.
-      chrome.runtime.sendMessage({ action: 'interruptSession' }, () => {
-        if (chrome.runtime.lastError) {
-          // Worker unreachable: still reset the timer.
-          console.warn('interruptSession failed:', chrome.runtime.lastError.message);
-        }
-
-        getActiveTimerDurations().then((dur) => {
-          const workDuration = dur.work * 60;
-
-          chrome.storage.local.set({
-            timerState: {
-              isRunning: false,
-              isPaused: false,
-              endTime: null,
-              sessionType: 'work',
-              completedPomodoros: completedPomodoros, // Keep current count
-              selectedTags, // Keep tags across resets
-            }
-          });
-
-          setTimerState('idle');
-          setSessionType('work');
-          setTimeLeft(workDuration);
-          setResetClicked(false);
-        });
-      });
-      return;
-    }
-    
-    // If already idle, set the flag to indicate next click will do full reset
-    setResetClicked(true);
-    
-    // Auto-reset the flag after 2 seconds if not clicked again
-    const timeout = setTimeout(() => {
-      setResetClicked(false);
-    }, 2000);
-    
-    return () => clearTimeout(timeout);
+  // The second button always says what it does: Reset goes back to the start of
+  // the current session (work or break); when idle, Skip break goes from a break to
+  // Work, and New cycle sets the completed count back to 0.
+  const secondary: { label: string; command: Command | null } =
+    status !== 'idle'
+      ? { label: 'button.reset', command: { type: 'timer/reset' } }
+      : phase !== 'work'
+        ? { label: 'button.skipBreak', command: { type: 'timer/skip' } }
+        : completedPomodoros > 0
+          ? { label: 'button.newCycle', command: { type: 'timer/resetAll' } }
+          : { label: 'button.reset', command: null };
+  const handleSecondary = () => {
+    if (secondary.command) run(secondary.command);
   };
 
   const toggleTag = (tagId: string) => {
-    setSelectedTags(prev => {
-      const newTags = prev.includes(tagId)
-        ? prev.filter(id => id !== tagId)
-        : [...prev, tagId];
-      console.log('🏷️ [Popup] Tag toggled:', { tagId, newTags, action: prev.includes(tagId) ? 'removed' : 'added' });
-      return newTags;
-    });
-    
-    // Update storage if timer is not running
-    if (timerState === 'idle' || timerState === 'paused') {
-      chrome.storage.local.get(['timerState'], (result) => {
-        if (result.timerState) {
-          chrome.storage.local.set({
-            timerState: {
-              ...result.timerState,
-              selectedTags: selectedTags.includes(tagId)
-                ? selectedTags.filter(id => id !== tagId)
-                : [...selectedTags, tagId],
-            }
-          });
-        }
-      });
+    if (!timer) return;
+    const tags = selectedTags.includes(tagId) ? selectedTags.filter((id) => id !== tagId) : [...selectedTags, tagId];
+    setTimer({ ...timer, tags }); // show it at once; the worker's state follows
+    run({ type: 'timer/setTags', tags });
+  };
+
+  const handleCountdownZero = useCallback(() => {
+    run({ type: 'timer/getState' });
+  }, [run]);
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl(language));
+      setShareCopied(true);
+      window.setTimeout(() => {
+        setShareCopied(false);
+        setMenuOpen(false);
+      }, 1500);
+    } catch (copyError) {
+      console.warn('LaTomate: could not copy the link', copyError);
     }
   };
 
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  const handleReviewAnswer = (answer: ReviewAnswer) => {
+    setReviewCount(null);
+    answerReviewPrompt(answer).catch(() => undefined);
   };
 
-  const getSessionLabel = (): string => {
-    switch (sessionType) {
+  const sessionLabel = () => {
+    switch (phase) {
       case 'work':
-        return getTranslation('session.work', language);
+        return t('session.work');
       case 'shortBreak':
-        return getTranslation('session.shortBreak', language);
+        return t('session.shortBreak');
       case 'longBreak':
-        return getTranslation('session.longBreak', language);
+        return t('session.longBreak');
     }
   };
 
-  const getSessionColor = (): string => {
-    switch (sessionType) {
-      case 'work':
-        return '#e74c3c'; // Tomato red
-      case 'shortBreak':
-        return '#3498db'; // Blue
-      case 'longBreak':
-        return '#2ecc71'; // Green
+  const renderClock = () => {
+    const style = { color: sessionColor };
+    if (timer?.status === 'running' && timer.endsAt !== null) {
+      return <Countdown className="timer-display" style={style} endsAt={timer.endsAt} onZero={handleCountdownZero} />;
     }
-  };
-
-  const getButtonColor = (): string => {
-    // Use session color for start button when not in work mode
-    if (timerState === 'idle' || timerState === 'paused') {
-      return getSessionColor();
-    }
-    return '#f39c12'; // Orange for pause
+    let text = '--:--';
+    if (timer?.status === 'paused' && timer.remainingMs !== null) text = formatClock(timer.remainingMs);
+    else if (timer && durations) text = formatClock(phaseDurationMs(phase, durations));
+    return (
+      <div className="timer-display" style={style}>
+        {text}
+      </div>
+    );
   };
 
   return (
-    <div className="app" style={{ borderTopColor: getSessionColor() }}>
+    <div className="app" style={{ borderTopColor: sessionColor }}>
       <header className="header">
         <div className="header-top">
           <h1 className="title">
             <img src="/icons/icon32.png" alt="LaTomate" className="title-icon" />
-            {getTranslation('app.title', language)}
+            {t('app.title')}
           </h1>
           <div className="menu-container">
-            <button 
-              className="menu-btn" 
-              onClick={() => setMenuOpen(!menuOpen)}
-              title="Menu"
-            >
+            <button className="menu-btn" onClick={() => setMenuOpen(!menuOpen)} title="Menu" aria-label="Menu">
               <Icon name="menu" />
             </button>
             {menuOpen && (
               <>
                 <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
                 <div className="menu-dropdown">
-                  <button 
-                    className="menu-item" 
+                  <button
+                    className="menu-item"
                     onClick={() => {
                       chrome.tabs.create({ url: chrome.runtime.getURL('stats.html') });
                       setMenuOpen(false);
                     }}
                   >
                     <Icon name="bar_chart" className="menu-icon" />
-                    <span className="menu-label">{getTranslation('menu.statistics', language)}</span>
+                    <span className="menu-label">{t('menu.statistics')}</span>
                   </button>
-                  <button 
-                    className="menu-item" 
+                  <button
+                    className="menu-item"
                     onClick={() => {
                       chrome.runtime.openOptionsPage();
                       setMenuOpen(false);
                     }}
                   >
                     <Icon name="settings" className="menu-icon" />
-                    <span className="menu-label">{getTranslation('menu.settings', language)}</span>
+                    <span className="menu-label">{t('menu.settings')}</span>
+                  </button>
+                  <button className="menu-item" onClick={handleShare}>
+                    <Icon name="share" className="menu-icon" />
+                    <span className="menu-label">{shareCopied ? t('menu.shareCopied') : t('menu.share')}</span>
                   </button>
                 </div>
               </>
             )}
           </div>
         </div>
-        <p className="session-type">{getSessionLabel()}</p>
+        <p className="session-type">{sessionLabel()}</p>
       </header>
 
       <main className="main">
-        <div className="timer-display" style={{ color: getSessionColor() }}>
-          {formatTime(timeLeft)}
-        </div>
+        {renderClock()}
 
         <div className="pomodoro-count">
-          <span className="count-label">{getTranslation('stats.completedPomodoros', language)}:</span>
+          <span className="count-label">{t('stats.completedPomodoros')}:</span>
           <span className="count-value">{completedPomodoros}</span>
         </div>
 
         <div className="controls">
-          {timerState === 'idle' || timerState === 'paused' ? (
-            <button 
-              className="btn btn-start" 
-              onClick={handleStart}
-              style={{ backgroundColor: getButtonColor() }}
-            >
-              {timerState === 'idle' 
-                ? getTranslation('button.start', language)
-                : getTranslation('button.resume', language)
-              }
+          {status === 'running' ? (
+            <button className="btn btn-pause" onClick={handlePause}>
+              {t('button.pause')}
             </button>
           ) : (
-            <button className="btn btn-pause" onClick={handlePause}>
-              {getTranslation('button.pause', language)}
+            <button
+              className="btn btn-start"
+              onClick={status === 'paused' ? handleResume : handleStart}
+              disabled={!timer}
+              style={{ backgroundColor: sessionColor }}
+            >
+              {status === 'paused' ? t('button.resume') : t('button.start')}
             </button>
           )}
-          <button className="btn btn-reset" onClick={handleReset}>
-            {resetClicked && timerState === 'idle'
-              ? getTranslation('button.reinit', language)
-              : getTranslation('button.reset', language)
-            }
+          <button className="btn btn-reset" onClick={handleSecondary} disabled={!timer || !secondary.command}>
+            {t(secondary.label)}
           </button>
         </div>
+
+        {error && (
+          <p className="popup-error" role="alert">
+            {t('popup.error')}
+          </p>
+        )}
 
         <div className="progress-dots">
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className={`dot ${i < (completedPomodoros % 4) ? 'completed' : ''}`}
-              style={{ backgroundColor: i < (completedPomodoros % 4) ? getSessionColor() : undefined }}
+              className={`dot ${i < completedPomodoros % 4 ? 'completed' : ''}`}
+              style={{ backgroundColor: i < completedPomodoros % 4 ? sessionColor : undefined }}
             />
           ))}
         </div>
 
-        {/* Tags Section - Only visible when timer is idle */}
-        {timerState === 'idle' && (
+        {reviewCount !== null && status === 'idle' && (
+          <div className="review-prompt" role="dialog" aria-label={t('review.leave')}>
+            <p className="review-text">{t('review.message').replace('{count}', reviewCount.toLocaleString(language))}</p>
+            <div className="review-actions">
+              <button className="review-btn review-btn-primary" onClick={() => handleReviewAnswer('review')}>
+                {t('review.leave')}
+              </button>
+              <button className="review-btn" onClick={() => handleReviewAnswer('later')}>
+                {t('review.later')}
+              </button>
+              <button className="review-btn review-btn-quiet" onClick={() => handleReviewAnswer('never')}>
+                {t('review.never')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Tags: only while idle */}
+        {status === 'idle' && (
           <TagsSelector
             availableTags={availableTags}
             selectedTags={selectedTags}
             onToggleTag={toggleTag}
             language={language}
-            disabled={false}
+            disabled={!timer}
           />
         )}
       </main>
 
       <footer className="footer">
-        <p className="tagline">{getTranslation('app.madeBy', language)} <a href="https://github.com/vFoex" target="_blank" rel="noopener noreferrer">vFoex</a></p>
+        <p className="tagline">
+          {t('app.madeBy')}{' '}
+          <a href="https://github.com/vFoex" target="_blank" rel="noopener noreferrer">
+            vFoex
+          </a>
+        </p>
       </footer>
     </div>
   );

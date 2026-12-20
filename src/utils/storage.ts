@@ -63,7 +63,6 @@ export async function saveSession(session: SessionRecord): Promise<void> {
   
   // Save to storage
   await chrome.storage.local.set({ [SESSIONS_STORAGE_KEY]: sessions });
-  console.log('💾 Session saved:', session.id);
 }
 
 /**
@@ -104,46 +103,25 @@ export async function getSessions(filters?: {
   
   // Sort by startTime descending (most recent first)
   sessions.sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());
-  
-  console.log('💾 [Storage] getSessions() returning:', {
-    totalSessions: sessions.length,
-    sessionsWithTags: sessions.filter(s => s.tags && s.tags.length > 0).length,
-    sampleSessions: sessions.slice(0, 3).map(s => ({ id: s.id, type: s.type, tags: s.tags, tagCount: s.tags?.length || 0 }))
-  });
-  
+
   return sessions;
 }
 
 /**
- * Get a single session by ID
+ * Whether the statistics count a session: everything except v1 records that were
+ * never finished (status 'abandoned', left behind by the old pause/resume).
  */
-export async function getSession(id: string): Promise<SessionRecord | null> {
-  const sessions = await getSessions();
-  return sessions.find(s => s.id === id) || null;
+export function isCountedSession(session: SessionRecord): boolean {
+  return session.status !== 'abandoned';
 }
 
 /**
- * Update a session
- */
-export async function updateSession(id: string, updates: Partial<SessionRecord>): Promise<void> {
-  const session = await getSession(id);
-  
-  if (!session) {
-    console.warn('⚠️ Session not found for update:', id);
-    return;
-  }
-  
-  const updatedSession = { ...session, ...updates };
-  await saveSession(updatedSession);
-}
-
-/**
- * Delete a session
+ * Delete a session. Only the service worker calls this (pages send a
+ * sessions/delete command), so it never races the timer's writes.
  */
 export async function deleteSession(id: string): Promise<void> {
   const sessions = await getSessions();
   const filteredSessions = sessions.filter(s => s.id !== id);
   
   await chrome.storage.local.set({ [SESSIONS_STORAGE_KEY]: filteredSessions });
-  console.log('🗑️ Session deleted:', id);
 }
