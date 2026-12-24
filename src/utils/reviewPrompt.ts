@@ -12,12 +12,21 @@ import { sessionDayKey } from './dates';
 export const STORE_URL = 'https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl';
 /** Listing address on addons.mozilla.org: set the add-on URL to "latomate" when submitting. */
 export const FIREFOX_STORE_URL = 'https://addons.mozilla.org/firefox/addon/latomate/';
+/** The ID that Microsoft Edge Add-ons gave LaTomate: only copies installed from that store have it. */
+export const EDGE_EXTENSION_ID = 'lleflgifdegdblmdfieckomhhgckmpco';
+export const EDGE_STORE_URL = `https://microsoftedge.microsoft.com/addons/detail/latomate-%E2%80%93-minuteur-pomod/${EDGE_EXTENSION_ID}`;
 
 export const isFirefox = () => chrome.runtime.getURL('').startsWith('moz-extension:');
+export const isEdgeStoreCopy = () => chrome.runtime.id === EDGE_EXTENSION_ID;
 
-/** Where to leave a review: the store this copy was installed from (Edge installs from Chrome's). */
+/**
+ * Where to leave a review: the store this copy was installed from. A copy installed
+ * in Edge from the Chrome Web Store keeps that store's ID, so it goes there.
+ */
 export function reviewUrl(): string {
-  return isFirefox() ? FIREFOX_STORE_URL : `${STORE_URL}/reviews`;
+  if (isFirefox()) return FIREFOX_STORE_URL;
+  if (isEdgeStoreCopy()) return EDGE_STORE_URL;
+  return `${STORE_URL}/reviews`;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

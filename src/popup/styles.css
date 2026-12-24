@@ -300,12 +300,16 @@ body {
 
 .controls {
   display: flex;
+  flex-wrap: wrap; /* if a label is ever too wide, the second button goes below */
+  justify-content: center;
   gap: 12px;
   margin-top: 8px;
 }
 
 .btn {
-  padding: 14px 32px;
+  /* 24px sides: "Démarrer" and "Passer la pause" fit side by side in the 360px popup */
+  padding: 14px 24px;
+  white-space: nowrap;
   font-size: 16px;
   font-weight: 600;
   border: none;

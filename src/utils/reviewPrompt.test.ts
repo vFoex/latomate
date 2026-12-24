@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  EDGE_EXTENSION_ID,
+  EDGE_STORE_URL,
   FIREFOX_STORE_URL,
   STORE_URL,
   readReviewState,
@@ -79,16 +81,26 @@ describe('reviewUrl', () => {
     vi.unstubAllGlobals();
   });
 
-  const runningIn = (base: string) =>
-    vi.stubGlobal('chrome', { runtime: { getURL: (path: string) => base + path } });
+  const runningIn = (base: string, id: string) =>
+    vi.stubGlobal('chrome', { runtime: { id, getURL: (path: string) => base + path } });
 
-  it('sends Chrome and Edge users to the Chrome Web Store reviews', () => {
-    runningIn('chrome-extension://cjfogkmednfbmgdgnpikdajnkmbpdegl/');
+  it('sends copies from the Chrome Web Store to its reviews, in Chrome or in Edge', () => {
+    runningIn('chrome-extension://cjfogkmednfbmgdgnpikdajnkmbpdegl/', 'cjfogkmednfbmgdgnpikdajnkmbpdegl');
     expect(reviewUrl()).toBe(`${STORE_URL}/reviews`);
   });
 
+  it('sends copies from Microsoft Edge Add-ons to that store', () => {
+    runningIn(`chrome-extension://${EDGE_EXTENSION_ID}/`, EDGE_EXTENSION_ID);
+    expect(reviewUrl()).toBe(EDGE_STORE_URL);
+  });
+
   it('sends Firefox users to addons.mozilla.org', () => {
-    runningIn('moz-extension://0b6c7d2e-1111-2222-3333-444455556666/');
+    runningIn('moz-extension://0b6c7d2e-1111-2222-3333-444455556666/', 'latomate@vfoex.dev');
     expect(reviewUrl()).toBe(FIREFOX_STORE_URL);
+  });
+
+  it('falls back to the Chrome Web Store for an unpacked copy', () => {
+    runningIn('chrome-extension://abcdefghijklmnopabcdefghijklmnop/', 'abcdefghijklmnopabcdefghijklmnop');
+    expect(reviewUrl()).toBe(`${STORE_URL}/reviews`);
   });
 });
