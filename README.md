@@ -2,13 +2,15 @@
 
 **The Pomodoro timer that never phones home.**
 
-A small focus timer for Chrome that lives in your toolbar, grows a GitHub-style heatmap of your focus, and keeps everything on your device. No account, no tracking, no network requests.
+A small focus timer for Chrome, Firefox and Edge that lives in your toolbar, grows a GitHub-style heatmap of your focus, and keeps everything on your device. No account, no tracking, no network requests.
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Add_to_Chrome-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)
-![Version](https://img.shields.io/badge/version-0.6.2-red.svg)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Add_to_Chrome-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox_Add--ons-Add_to_Firefox-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/latomate/?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
+[![Microsoft Edge Add-ons](https://img.shields.io/badge/Edge_Add--ons-Add_to_Edge-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/latomate-%E2%80%93-minuteur-pomod/lleflgifdegdblmdfieckomhhgckmpco?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
+![Version](https://img.shields.io/amo/v/latomate?label=version&color=red)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)** · [Website](https://vfoex.github.io/latomate/) · [FAQ](https://vfoex.github.io/latomate/faq/) · [Privacy policy](PRIVACY.md) · [Changelog](https://vfoex.github.io/latomate/changelog/)
+**[Add to Chrome](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)** · **[Firefox](https://addons.mozilla.org/firefox/addon/latomate/?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)** · **[Edge](https://microsoftedge.microsoft.com/addons/detail/latomate-%E2%80%93-minuteur-pomod/lleflgifdegdblmdfieckomhhgckmpco?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)** · [Website](https://vfoex.github.io/latomate/) · [FAQ](https://vfoex.github.io/latomate/faq/) · [Privacy policy](PRIVACY.md) · [Changelog](https://vfoex.github.io/latomate/changelog/)
 
 <p align="center">
   <img src="docs/assets/popup.png" width="250" alt="The LaTomate popup: a 25-minute work session, ready to start.">
@@ -45,9 +47,9 @@ Details are in the [privacy policy](PRIVACY.md).
 
 ## 🚀 Install
 
-- **Chrome**: [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.6.2)
-- **Microsoft Edge**: install from the Chrome Web Store once you allow extensions from other stores.
-- **Firefox**: in preparation.
+- **Chrome**: [Chrome Web Store](https://chromewebstore.google.com/detail/latomate/cjfogkmednfbmgdgnpikdajnkmbpdegl?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
+- **Firefox** (140 or later): [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/latomate/?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
+- **Microsoft Edge**: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/latomate-%E2%80%93-minuteur-pomod/lleflgifdegdblmdfieckomhhgckmpco?utm_source=github&utm_medium=readme&utm_campaign=0.7.0)
 
 Then click the 🍅 in your toolbar and press **Start**.
 
@@ -65,13 +67,11 @@ Then click the 🍅 in your toolbar and press **Start**.
 
 Planned, roughly in this order. There are no dates; the [changelog](https://vfoex.github.io/latomate/changelog/) lists what has shipped.
 
-- **A sturdier timer**: exact timing even when Chrome puts the background worker to sleep or the browser restarts.
 - **A lighter, more accessible build.**
 - **A keyboard shortcut** and a toolbar icon that shows your progress.
 - **Backup and restore** of your data, plus a CSV export for timesheets.
 - **New ways to see your progress**, including a weekly summary card you can share.
 - **Intentions**: note what you plan to do before a session, and what you got done after it.
-- **Firefox** version.
 - Maybe later: built-in ambient sounds, generated offline.
 
 Ideas are welcome in [Issues](https://github.com/vFoex/latomate/issues).
