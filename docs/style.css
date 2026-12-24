@@ -77,6 +77,7 @@ h3 { font-size: 1.15rem; margin: 0 0 0.35rem; }
 .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 34em; }
 
 .cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 1.5rem; }
+.cta + .also { margin: -0.75rem 0 1.5rem; color: var(--muted); }
 .button {
   display: inline-block; padding: 0.8rem 1.4rem; border-radius: 999px;
   background: var(--accent); color: #fff; font-weight: 700; text-decoration: none;

@@ -1,6 +1,6 @@
 # Privacy Policy for LaTomate
 
-**Last Updated:** December 20, 2026
+**Last Updated:** December 24, 2026
 
 ## Summary
 
@@ -28,7 +28,7 @@ LaTomate does not request access to the websites you visit and cannot read or ch
 LaTomate makes no network requests on its own. It does not use any third-party analytics, tracking services, fonts or APIs: every icon, font and script ships inside the extension.
 
 The extension contains a few links that open in a new tab only when you click them:
-- the Chrome Web Store page, to leave a review
+- the extension's store page (Chrome Web Store, Firefox Add-ons or Microsoft Edge Add-ons), to leave a review
 - a Google Form, to send feedback
 - GitHub, to report a bug or view the developer's profile
 
