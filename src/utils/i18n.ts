@@ -520,6 +520,7 @@ const translations: Translations = {
   'stats.tags.average': { en: 'Avg. per session', fr: 'Moyenne par session' },
   'stats.charts.excellent': { en: 'Excellent!', fr: 'Excellent !' },
   'stats.charts.goodJob': { en: 'Good job!', fr: 'Bien joué !' },
+  'stats.charts.day': { en: 'Day', fr: 'Jour' },
   'stats.charts.keepGoing': { en: 'Keep going!', fr: 'Continuez !' },
   'stats.tags.emptyTitle': { en: 'No tagged sessions yet', fr: 'Aucune session avec un tag pour l\'instant' },
   'stats.tags.emptyText': {

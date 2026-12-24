@@ -19,7 +19,9 @@ import type { SessionTag } from '../types/settings';
 import { getUserTags } from '../utils/tags';
 import { computeStreak } from '../utils/streak';
 import PageLayout from '../components/PageLayout';
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import BarChart from './charts/BarChart';
+import LineChart from './charts/LineChart';
+import Donut, { type DonutSlice } from './charts/Donut';
 import './stats.css';
 import Icon from '../components/Icon';
 
@@ -737,7 +739,6 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
         date: date.toLocaleDateString(_language, { month: 'short', day: 'numeric' }),
         completed: daySessions.filter(s => s.completed).length,
         interrupted: daySessions.filter(s => s.interrupted).length,
-        total: daySessions.length,
       });
     }
     
@@ -758,24 +759,24 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
       data.push({
         date: date.toLocaleDateString(_language, { weekday: 'short' }),
         minutes: totalMinutes,
-        hours: (totalMinutes / 60).toFixed(1),
       });
     }
     
     return data;
   };
 
-  // Prepare data for Sessions by Type (Pie Chart)
-  const getSessionsByType = () => {
+  // Sessions by type. Each type keeps its colour even when another type is missing.
+  const getSessionsByType = (): DonutSlice[] => {
     const workSessions = _sessions.filter(s => s.type === 'work').length;
     const shortBreakSessions = _sessions.filter(s => s.type === 'shortBreak').length;
     const longBreakSessions = _sessions.filter(s => s.type === 'longBreak').length;
-    
-    return [
-      { name: t('stats.charts.work'), value: workSessions, color: '#e74c3c' },
-      { name: t('stats.charts.shortBreak'), value: shortBreakSessions, color: '#3498db' },
-      { name: t('stats.charts.longBreak'), value: longBreakSessions, color: '#2ecc71' },
-    ].filter(item => item.value > 0);
+
+    const slices: DonutSlice[] = [
+      { label: t('stats.charts.work'), value: workSessions, tone: 'red' },
+      { label: t('stats.charts.shortBreak'), value: shortBreakSessions, tone: 'blue' },
+      { label: t('stats.charts.longBreak'), value: longBreakSessions, tone: 'green' },
+    ];
+    return slices.filter(item => item.value > 0);
   };
 
   const last7DaysData = getLast7DaysData();
@@ -819,23 +820,15 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
           <h3 className="chart-title">
             <Icon name="bar_chart" className="icon-md" /> {t('stats.charts.sessionsOverTime')} - {t('stats.charts.last7days')}
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={last7DaysData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-              <XAxis dataKey="date" stroke="var(--text-secondary)" />
-              <YAxis stroke="var(--text-secondary)" />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'var(--bg-card)', 
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px'
-                }}
-              />
-              <Legend />
-              <Bar dataKey="completed" fill="#2ecc71" name={t('stats.completed')} />
-              <Bar dataKey="interrupted" fill="#e74c3c" name={t('stats.interrupted')} />
-            </BarChart>
-          </ResponsiveContainer>
+          <BarChart
+            caption={`${t('stats.charts.sessionsOverTime')} - ${t('stats.charts.last7days')}`}
+            categoryLabel={t('stats.charts.day')}
+            categories={last7DaysData.map((d) => d.date)}
+            series={[
+              { label: t('stats.completed'), tone: 'green', values: last7DaysData.map((d) => d.completed) },
+              { label: t('stats.interrupted'), tone: 'red', values: last7DaysData.map((d) => d.interrupted) },
+            ]}
+          />
         </div>
 
         {/* Focus Time by Day */}
@@ -843,30 +836,14 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
           <h3 className="chart-title">
             <Icon name="schedule" className="icon-md" /> {t('stats.charts.focusTimeByDay')} - {t('stats.charts.last7days')}
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={focusTimeData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-              <XAxis dataKey="date" stroke="var(--text-secondary)" />
-              <YAxis stroke="var(--text-secondary)" label={{ value: t('stats.minutes'), angle: -90, position: 'insideLeft' }} />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'var(--bg-card)', 
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px'
-                }}
-              />
-              <Legend />
-              <Line 
-                type="monotone" 
-                dataKey="minutes" 
-                stroke="#e74c3c" 
-                strokeWidth={3}
-                name={t('stats.focusTime')}
-                dot={{ fill: '#e74c3c', r: 5 }}
-                activeDot={{ r: 7 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <LineChart
+            caption={`${t('stats.charts.focusTimeByDay')} - ${t('stats.charts.last7days')}`}
+            categoryLabel={t('stats.charts.day')}
+            categories={focusTimeData.map((d) => d.date)}
+            values={focusTimeData.map((d) => d.minutes)}
+            valueLabel={t('stats.focusTime')}
+            unit={t('stats.minutes')}
+          />
         </div>
 
         {/* Sessions by Type */}
@@ -874,31 +851,7 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
           <h3 className="chart-title">
             <Icon name="pie_chart" className="icon-md" /> {t('stats.charts.sessionsByType')}
           </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={sessionsByType}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={(entry: any) => `${entry.name}: ${(entry.percent * 100).toFixed(0)}%`}
-                outerRadius={100}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {sessionsByType.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'var(--bg-card)', 
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px'
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          <Donut slices={sessionsByType} totalLabel={t('stats.sessions')} />
         </div>
 
         {/* Completion Rate */}
@@ -918,11 +871,11 @@ function ChartsTab({ _sessions, _language }: { _sessions: SessionRecord[]; _lang
                   strokeWidth="20"
                 />
                 <circle
+                  className="completion-arc"
                   cx="100"
                   cy="100"
                   r="80"
                   fill="none"
-                  stroke="#2ecc71"
                   strokeWidth="20"
                   strokeDasharray={`${(completionRate / 100) * 502.4} 502.4`}
                   strokeLinecap="round"
